@@ -50,11 +50,20 @@ Inside a module, code is organized by feature, not by technical layer. Do **not*
 ```text
 Rva.Modules.<Area>/
 ├── Features/
-│   └── <FeatureName>/      <-- Endpoint, command/query, handler, validator, request/response DTOs
-├── Domain/                 <-- Module-internal entities and value objects shared by this module's features
-├── Persistence/            <-- The module's DbContext and EF Core Fluent API configurations
-└── <Area>Module.cs         <-- Public DI registration + endpoint mapping
+│   ├── <FeatureName>/      <-- Endpoint, handler, request/response DTOs for one feature
+│   └── Reads/              <-- Read helpers several features share (ex. the asOf argument)
+├── Domain/
+│   └── <Concept>/          <-- Module-internal entities and value objects, grouped by concept (ex. Assets, Hierarchy)
+├── Persistence/            <-- DbContext, UnitOfWork, change context, as-of reads, error classifier, readiness check
+│   ├── Configurations/     <-- EF Core Fluent API configurations
+│   └── Outbox/             <-- The module's outbox messages
+├── Http/                   <-- Result to problem+json mapping and shared response shapes
+├── <Area>Module.cs         <-- Public DI registration + endpoint mapping (the only public type)
+├── <Area>Options.cs        <-- The <Area> configuration section and its startup validator
+└── <Area>Queries.cs        <-- Implements the .Contracts query interface; delegates to feature handlers
 ```
+
+GridTopology (`src/Rva.Backend/Modules/Rva.Modules.GridTopology`) has this shape. What goes in each folder, and how the code in it works, is in `.ai/rules/module-conventions.md`.
 
 * **DTOs are feature-local.** Request/response types live in the feature folder that uses them. They never go in `Rva.SharedKernel` or another module.
 * **Fluent API only.** Map entities with EF Core Fluent API configurations in `Persistence/`; do not put ORM attributes (`[Table]`, `[Column]`, `[Key]`, `[ForeignKey]`) on domain types.
@@ -73,7 +82,7 @@ A type belongs in the kernel only if **all** of these hold: it is used by two or
 * **Prohibited:** entities, business logic, DTOs, module contracts, `DbContext`s, EF Core or any other package dependency, and operational workflows.
 
 ## 6. Cross-Cutting Concerns
-* **Errors:** Expected failures return `Result`/`Result<T>`; exceptions are for unexpected faults only.
+* **Errors:** Expected failures return `Result`/`Result<T>`; exceptions are for unexpected faults only. Error kinds, codes, and responses: `.ai/rules/module-conventions.md`.
 * **Logging:** Serilog is configured only in `Rva.Host`. Modules inject `ILogger<T>` and never reference Serilog directly. The audit pipeline is covered in `.ai/rules/security.md`.
 
 ## 7. High-Throughput Ingestion & Anti-Corruption Layer (ACL)
