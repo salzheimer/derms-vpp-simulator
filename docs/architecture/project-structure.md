@@ -52,10 +52,17 @@ Every module implementation project is organized by **feature (vertical slice)**
 ```text
 Rva.Modules.<Area>/
 ├── Features/
-│   └── <FeatureName>/       endpoint, command/query, handler, validator, request/response DTOs
-├── Domain/                  module-internal entities and value objects shared by this module's features
-├── Persistence/             the module's own DbContext and EF Core Fluent API configurations
-└── <Area>Module.cs          the only public type: Add<Area>Module() and Map<Area>Endpoints()
+│   ├── <FeatureName>/       endpoint, handler, request/response DTOs for one feature
+│   └── Reads/               read helpers several features share
+├── Domain/
+│   └── <Concept>/           module-internal entities and value objects, grouped by concept
+├── Persistence/             DbContext, UnitOfWork, change context, as-of reads, readiness check
+│   ├── Configurations/      EF Core Fluent API configurations
+│   └── Outbox/              the module's outbox messages
+├── Http/                    Result to problem+json mapping, shared response shapes
+├── <Area>Module.cs          the only public type: Add<Area>Module() and Map<Area>Endpoints()
+├── <Area>Options.cs         the <Area> configuration section, validated at startup
+└── <Area>Queries.cs         implements the .Contracts query interface, delegating to feature handlers
 
 Rva.Modules.<Area>.Contracts/
 ├── I<Area>Queries.cs        in-process query interfaces for other modules
