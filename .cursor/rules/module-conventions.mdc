@@ -1,0 +1,7 @@
+---
+description: Backend module conventions - Result and error kinds, error codes, problem details, UnitOfWork, TimeProvider, as-of reads, options, readiness, feature folders
+globs: src/Rva.Backend/Modules/**/*.cs,tests/Rva.Modules.*/**/*.cs
+alwaysApply: false
+---
+
+Follow @.ai/rules/module-conventions.md, the canonical standard. This file only tells Cursor when to load it.

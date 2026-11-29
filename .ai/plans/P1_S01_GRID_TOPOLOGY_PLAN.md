@@ -92,6 +92,7 @@ Rva.Modules.GridTopology/
     └── ResultHttpMapping.cs           Result/Error → TypedResults + problem+json (module-local; Host cannot be referenced)
 ```
 
+- How the code in these folders works (results, error codes, `UnitOfWork`, `TimeProvider`, as-of reads, options, readiness) is in `.ai/rules/module-conventions.md`, with this module as its reference.
 - Handlers are called directly from endpoints. No mediator library.
 - The module declares `<InternalsVisibleTo>` for its two test projects. The architecture rule "only `<Area>Module` is public" is unaffected.
 - Routes are grouped under `/api/topology`: `POST /assets`, `GET /assets/{code}?asOf=`, `POST /assets/{code}/lifecycle`, `POST /assets/{code}/participation`, `POST /grid-state-events`, `GET /substations/{code}/tree?asOf=`, `GET /snapshot?level=&code=&detail=&asOf=`. External callers use natural codes. Node codes are unique only within a level, so anything that takes a node code also takes its level.
@@ -149,25 +150,16 @@ Fixtures A–D depend on the `pg_temp` helpers in `_helpers.sql`, which also cre
 
 ## 4. Error-handling contract
 
-**Expected failures** return `Result` failures with an `Error`; they are never thrown.
-
-| `Error.Kind` | HTTP | Used for |
-|---|---|---|
-| Validation | 400 | request shape, ranges, missing fields, future times |
-| NotFound | 404 | the resource in the route, or its version as of a time |
-| Conflict | 409 | duplicate code, illegal state transition, concurrent change (xmin) |
-| Rule | 422 | a domain invariant broken by a reference in the body (unknown connection node, non-FTM above the meter, member outside its microgrid) |
-
-Responses are `application/problem+json` (RFC 9457) with `code` (for example `GridTopology.AssetNotFound`) and `traceId`. Expected failures are logged at Warning or below.
+The general contract (expected failures as `Result`, the `ErrorKind` to HTTP mapping, problem+json with `code` and `traceId`, logging levels, and the host's 500 and 503) is in `.ai/rules/module-conventions.md`, sections 1 to 3, with GridTopology as its reference. This section adds what is GridTopology's own. In GridTopology, Conflict includes a concurrent change detected by `xmin`, and Rule covers an unknown connection node, a non-FTM asset above the meter, and a member outside its microgrid.
 
 One exception (`p1-s01c`): `GridTopology.ConstraintPathIncomplete` means the stored topology is corrupt (a parent row is missing as of the requested time). Contract callers get it as a `Result` failure of kind Rule, so a safety-relevant read never returns a shorter path (U5). It is logged once at Error where it is found, and an endpoint answers 500 with that code rather than 422, because it is never the client's fault.
 
-**Unexpected failures** are exceptions. In-process contract callers receive the exception; it is not wrapped in a `Result`. Over HTTP, the host's exception handler (`AddProblemDetails` and `UseExceptionHandler`, added in `s01a`) returns 500, or 503 for transient database faults. The database error classifier decides which database errors count as expected:
+**Unexpected failures** are exceptions (`module-conventions.md`, sections 1 and 3). GridTopology's database error classifier decides which database errors count as expected:
 - `23505` on `assets.asset_code`: Conflict (two registrations raced).
 - `ck_grid_state_events_not_future`: Validation (Q2).
 - Any other `23xxx` or `P0001`: unexpected. The database rejected something the domain accepted, which is a validation gap.
 
-**Every unexpected-failure test asserts:**
+**Every unexpected-failure test asserts** (GridTopology's form of `module-conventions.md` section 3; code and tests cite these IDs):
 - **U1 Atomic:** the failed command left no row in `assets`, `asset_components`, their `_history` tables, `grid_state_events`, or `outbox_messages`.
 - **U2 Sanitized:** problem+json with status 500 or 503 and a `traceId`, and no SQL, SQLSTATE, constraint name, stack trace, or connection string. Run in the Production environment; Development shows the exception page.
 - **U3 Logged:** exactly one Error-level entry with the exception and `traceId`. Client cancellation logs at Information.
