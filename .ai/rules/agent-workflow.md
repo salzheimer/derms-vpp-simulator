@@ -26,7 +26,7 @@ The `run-step` skill (`.agents/skills/run-step/SKILL.md`) runs these steps in or
 
 ### What the step's plan gives the agents
 
-Plans differ in layout and numbering, so the agents look for each input by what it is, not by a section number. The plan for `p1-s01` (`.ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md`) is one example of where each lives.
+Plans differ in layout and numbering, so the agents look for each input by what it is, not by a section number. New step plans are drafted with the `write-step-plan` skill (`.agents/skills/write-step-plan/SKILL.md`), which fills every row below. The plan for `p1-s01` (`.ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md`) is one example of where each lives.
 
 | Input | What it is | Where `P1_S01_GRID_TOPOLOGY_PLAN.md` has it |
 |---|---|---|
