@@ -68,28 +68,34 @@ Inline `--` comments in DDL are for implementation notes (why a trigger is order
 
 ## 5. Change tracking
 
-Follow `.ai/rules/csharp-monolith.md` section 9: edited state is system-versioned (`topology.enable_versioning`, re-run after any `ALTER TABLE` in the same script), things that happen are append-only events rejected on `UPDATE`/`DELETE` by trigger, and who/why come from `SET LOCAL rva.*`. A new versioned table must be added to the `enable_versioning` list and to the self-check at the end of the init script.
+The steps for a schema change, in order (test first, DDL, comments, versioning, self-check, docs, `run_tests.sh`), are in the `schema-change` skill (`.agents/skills/schema-change/SKILL.md`). Sections 5 to 8 are the constraints those steps follow.
+
+Follow `.ai/rules/csharp-monolith.md` section 9: edited state is system-versioned (`topology.enable_versioning`), things that happen are append-only events rejected on `UPDATE`/`DELETE` by trigger, and who/why come from `SET LOCAL rva.*`.
+
+* After any `ALTER TABLE` on a versioned table, re-run `topology.enable_versioning('<table>')` in the same script.
+* A new versioned table must be added to the `enable_versioning` list and to the self-check at the end of the init script.
 
 ## 6. Scripts
 
-* Scripts are re-runnable: `CREATE ... IF NOT EXISTS`, `CREATE OR REPLACE` for functions and triggers, `INSERT ... ON CONFLICT (<natural key>) DO NOTHING` for seed rows. Exception: a table with a `BEFORE INSERT` trigger that writes elsewhere (the grid node tables, whose trigger registers a `topology.grid_nodes` row) is seeded with `INSERT ... SELECT ... WHERE NOT EXISTS (<natural key>)`. The trigger fires before `ON CONFLICT` is checked, so `DO NOTHING` would leave an orphan row on every re-run.
+* Scripts are re-runnable: `CREATE ... IF NOT EXISTS`, `CREATE OR REPLACE` for functions and triggers, `INSERT ... ON CONFLICT (<natural key>) DO NOTHING` for seed rows.
+* A table with a `BEFORE INSERT` trigger that writes elsewhere (the grid node tables) is seeded with `INSERT ... SELECT ... WHERE NOT EXISTS (<natural key>)`, never `ON CONFLICT DO NOTHING`, which leaves an orphan row on every re-run.
 * Keep each schema's objects in dependency order: lookups, tables, comments, triggers, versioning, seeds, outbox, self-check.
 * The init scripts only run on an empty database. Changing a deployed schema needs a migration tool (`PHASE_1_PLAN.md`, Digital twin readiness); the same rules apply to migrations.
 * When the schema changes, update `docs/architecture/data-model.md` (the ERDs) in the same pull request.
 
 ## 7. Tests
 
-Behavior the database owns (constraints, triggers, versioning, `_as_of` reads, append-only rules) is tested with pgTAP in `infrastructure/postgres/tests/pgtap/`, run by `run_tests.sh` (`.agents/skills/verify/SKILL.md`). Write the test first and watch it fail, then change the DDL.
+Behavior the database owns (constraints, triggers, versioning, `_as_of` reads, append-only rules) is tested with pgTAP in `infrastructure/postgres/tests/pgtap/`, run by `run_tests.sh` (`.agents/skills/verify/SKILL.md`).
 
+* **Test first:** write the test and watch it fail, then change the DDL. A schema change ships with the pgTAP tests that cover it.
 * One file per validation scenario in `docs/architecture/model-validation-scenarios.md`, named after its ID (`gt05_local_overload.sql`); every assertion description starts with the ID (`'GT-05: ...'`) so failures map back to the scenario.
 * Build data from the shared fixtures in `infrastructure/postgres/tests/fixtures/` (A–D, synthetic codes `FXA-`…`FXD-`), never from the development seed. Each file runs in one transaction and ends with `ROLLBACK`.
-* Assert rejections by SQLSTATE (`throws_ok(sql, '23514', NULL, ...)`), not by message text. Make sure the error comes from the rule under test: an unrelated constraint can make a rejection test pass for the wrong reason.
+* Assert rejections by SQLSTATE (`throws_ok(sql, '23514', NULL, ...)`), not by message text, and make sure the error comes from the rule under test: an unrelated constraint can make a rejection test pass for the wrong reason.
 * A rule the scenario expects but the schema does not yet enforce goes between `todo_start('<gap and decision needed>')` and `todo_end()`, never weakened to pass. A TODO test may accept any error (`NULL` SQLSTATE) while the mechanism is undecided; when the DDL is fixed, remove the markers and pin the SQLSTATE the fix raises.
 * A rule owned by a backend module (cross-module references, rules spanning the hierarchy) is not enforced in SQL. Pin the boundary with a `lives_ok` test labelled `boundary:` and test the rule in the module.
-* Do not call a volatile function (e.g. one that inserts) in a `WHERE` clause; it runs once per scanned row. Create the row in its own statement first.
+* Never call a volatile function (e.g. one that inserts) in a `WHERE` clause; it runs once per scanned row. Create the row in its own statement first.
 
-## 8. Before you open a pull request
+## 8. The lint
 
-1. Every new table and column has a comment in the format above (and history comments regenerated via `enable_versioning`).
-2. Run `infrastructure/postgres/tests/run_tests.sh` (`.agents/skills/verify/SKILL.md`): it recreates both databases from their init scripts, runs the lint, and runs the pgTAP suite. The init itself fails if any table or column in `topology` or `simulation` has no comment. A schema change ships with the pgTAP tests that cover it (section 7).
-3. A lint failure is a schema or comment defect to fix. Do not weaken the lint to make a change pass; if a rule is wrong, change this document and the lint together in their own pull request.
+* `run_tests.sh` recreates both databases from their init scripts, runs the lint, and runs the pgTAP suite; the init itself fails if any table or column in `topology` or `simulation` has no comment. It must pass before a pull request is opened.
+* A lint failure is a schema or comment defect to fix. **Never weaken the lint to make a change pass**; if a rule is wrong, change this document and the lint together in their own pull request.
