@@ -5,7 +5,7 @@ description: Scaffold a backend module (Rva.Modules.<Area> and Rva.Modules.<Area
 
 # C# Module Scaffolder
 
-Creates a module that builds, passes the architecture tests, and starts in the host, with no features yet. Features are added one at a time afterwards (`add-feature-slice`, `ai-17`). The layout is `.ai/rules/csharp-monolith.md` section 4, and how each piece works is `.ai/rules/module-conventions.md`; this skill applies both and does not repeat them. GridTopology (`src/Rva.Backend/Modules/Rva.Modules.GridTopology`) is the reference: where a step says "copy", copy that file and make only the changes listed.
+Creates a module that builds, passes the architecture tests, and starts in the host, with no features yet. Features are added one at a time afterwards, with `add-feature-slice` (`.agents/skills/add-feature-slice/SKILL.md`). The layout is `.ai/rules/csharp-monolith.md` section 4, and how each piece works is `.ai/rules/module-conventions.md`; this skill applies both and does not repeat them. GridTopology (`src/Rva.Backend/Modules/Rva.Modules.GridTopology`) is the reference: where a step says "copy", copy that file and make only the changes listed.
 
 ## Names
 
