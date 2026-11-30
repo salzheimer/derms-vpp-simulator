@@ -13,7 +13,7 @@ vpp-aggregator/
 │   └── plans/                       MASTER_PLAN, PHASE_1_PLAN, step plans, AI_HARNESS_PLAN
 ├── .agents/
 │   ├── agents/                      canonical agent definitions (test-author, implementer, reviewer)
-│   └── skills/                      canonical agent skills (verify: build, test, and lint commands; csharp-module-scaffolder)
+│   └── skills/                      canonical agent skills (verify: build, test, and lint commands; run-step; record-decision; write-step-plan; schema-change; csharp-module-scaffolder; add-feature-slice)
 ├── .claude/, .codex/                thin wrappers that point to .agents/
 ├── .cursor/rules/                   thin wrappers that point to .ai/rules/
 ├── .github/copilot-instructions.md  pointer to AGENTS.md and .ai/rules/

@@ -31,7 +31,7 @@ Then check: you are on the step's branch, the spec commit is on it (`git merge-b
 ## What you may change
 
 * Stub bodies: replace every `NotImplementedException` / `NotImplementedError` with the real behavior.
-* Any further **internal** production code the behavior needs, within the step's scope and the module rules: internal types, persistence mappings, DI registration, and the bodies of the endpoints the stubs map. New public surface is not on this list; see "When the behavior needs new public surface".
+* Any further **internal** production code the behavior needs, within the step's scope and the module rules: internal types, persistence mappings, DI registration, and the bodies of the endpoints the stubs map. For a module feature, follow the `add-feature-slice` skill (`.agents/skills/add-feature-slice/SKILL.md`, "In a step with a test spec"). New public surface is not on this list; see "When the behavior needs new public surface".
 * Schema DDL, when the step's scope includes it, following `.ai/rules/sql-ddl.md` (comments, naming, types, lint), in the order of the `schema-change` skill (`.agents/skills/schema-change/SKILL.md`) from its step 2; the reviewed pgTAP test is its step 1.
 * New tests, for example unit tests for internals you create. They come in addition to the reviewed tests, never in place of them.
 * The documentation and plan status the step names, in this pull request (`agent-workflow.md`, "Plan Status Tracking").

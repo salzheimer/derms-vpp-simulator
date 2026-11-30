@@ -32,6 +32,8 @@ The user or parent agent names the approved plan step and its acceptance criteri
   * error codes the plan names, in the form `<Module>.<Code>` (for example `GridTopology.AssetNotFound` in the GridTopology plan), as the values the tests assert. **Every error code a failure-path test asserts exists as a stub constant**, so the implementer never has to invent one;
   * the registration or route mapping needed for a test to reach a stub (DI registration, `Map<Area>Endpoints`).
 
+  For a module feature, the `add-feature-slice` skill (`.agents/skills/add-feature-slice/SKILL.md`) says where each stub and test goes.
+
   The stubs are the step's whole public surface: public types and members in `.Contracts`, error codes, and HTTP routes (`agent-workflow.md`, "Review items"). Anything the plan does not name, but the tests need, is a shape you chose: list it in the handoff so the human confirms it at the spec review.
 
   Every stub body throws `NotImplementedException` (.NET) or raises `NotImplementedError` (Python). A stub contains no logic, no validation, no persistence mapping, and no SQL. It follows the module rules (`internal` by default, feature folders, contracts only in `.Contracts`) so the architecture tests still pass.
