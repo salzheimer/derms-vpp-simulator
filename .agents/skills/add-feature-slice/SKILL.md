@@ -1,11 +1,11 @@
 ---
 name: add-feature-slice
-description: Add one feature to a backend module in src/Rva.Backend - its contract method or endpoint, handler, Result and error codes, HTTP mapping, as-of reads or a UnitOfWork write, DI and route wiring, unit and integration tests, and the module-contracts.md rows - from the plan's error-handling contract and test catalogue. Use when a plan part adds a read or a write to a module that the scaffolder has created. Never invents public surface the plan does not name.
+description: Add one feature to a backend module in src/Rva.Backend - its contract method or endpoint, handler, Result and error codes, HTTP mapping, as-of reads or a UnitOfWork write, DI and route wiring, unit and integration tests, and the module-contracts.md rows - from the plan's error-handling contract and test catalogue. Use when a plan part adds a read or a write to an existing module (GridTopology, or one the scaffolder created). Never invents public surface the plan does not name.
 ---
 
 # add-feature-slice
 
-The steps for adding one feature to a module, in order. How each piece works is `.ai/rules/module-conventions.md`, and the layout is `.ai/rules/csharp-monolith.md` section 4; this skill applies both and does not repeat them. Read the conventions rule first. The module must already exist (`csharp-module-scaffolder`, `.agents/skills/csharp-module-scaffolder/SKILL.md`); a new table or column the feature needs comes first, through `schema-change` (`.agents/skills/schema-change/SKILL.md`).
+The steps for adding one feature to a module, in order. How each piece works is `.ai/rules/module-conventions.md`, and the layout is `.ai/rules/csharp-monolith.md` section 4; this skill applies both and does not repeat them. Read the conventions rule first. The module must already exist: GridTopology, or one created with `csharp-module-scaffolder` (`.agents/skills/csharp-module-scaffolder/SKILL.md`); a new table or column the feature needs comes first, through `schema-change` (`.agents/skills/schema-change/SKILL.md`).
 
 GridTopology (`src/Rva.Backend/Modules/Rva.Modules.GridTopology`) is the reference. Pick the feature closest to yours and copy its shape:
 
@@ -60,6 +60,7 @@ In `src/Rva.Backend/Modules/Rva.Modules.<Area>.Contracts/`:
 * **A read** (`GetAssetHandler`, `ResolveNodeHandler`): `AsNoTracking`, through the module's as-of read helpers when the data is versioned, never through `UnitOfWork` (conventions section 6). A missing row is NotFound, with a message that names the code and, for an as-of read, the time (`AsOf.Format`). A read several features share goes in `Features/Reads/` (`AssetReader`); one this feature alone uses stays in its folder.
   * Pending (X5, X6, X7): the database-clock recheck of `asOf`, one REPEATABLE READ transaction for a multi-statement current read, and a cursor that pins the version. Follow the reference in GridTopology; in a new module's design, ask before copying them (conventions sections 5 and 6).
 * **A write** (`RecordGridStateEventHandler`): validate the whole request first, with nothing sent to the database; check the change reason (1 to `UnitOfWork.MaxChangeReasonLength` characters, `ChangeReasonInvalid`) before the transaction starts; then do every read and write inside one `unitOfWork.ExecuteAsync(reason, ...)`, returning a Rule failure from inside it when a referenced row does not exist. A database rejection the domain cannot rule out in advance (a raced duplicate code is a Conflict) gets its SQLSTATE and constraint name added to `Persistence/DatabaseErrorClassifier.cs`, which `UnitOfWork` applies to every save; any other database error stays an exception (conventions section 4). An event or audit table is append-only: add rows, never update or delete them.
+* **An integration event** (an outbox row written in the same `UnitOfWork` transaction) has no reference yet: no GridTopology feature writes one. The plan must name the event and its contract record; stop and ask if it does not.
 * **Time** comes from the injected `TimeProvider` (conventions section 5).
 
 ## 4. Endpoint (if the feature has a route)
@@ -78,7 +79,7 @@ Add each that applies, next to the existing lines of the same kind:
 * `<Area>Module.cs`, `Add<Area>Module`: `services.AddScoped<<Feature>Handler>();` with the other handlers, and a shared reader's registration if this feature adds one.
 * `<Area>Module.cs`, `Map<Area>Endpoints`: `<Feature>Endpoint.Map(group);`.
 * `<Area>Queries.cs`: a constructor parameter for the handler, and the contract method delegating to it in one line (conventions section 9).
-* A new setting: a property on `<Area>Options` with its default or its required check in `<Area>OptionsValidator`, and a case in `Tests/Persistence/<Area>OptionsTests.cs` (conventions section 7; `GridTopologyOptions.MaxSubstationTreeSize`).
+* A new setting: a property on `<Area>Options` with its default or its required check in `<Area>OptionsValidator`, and a case in `Tests/Persistence/<Area>OptionsTests.cs` (create it if the module has none) (conventions section 7; `GridTopologyOptions.MaxSubstationTreeSize`).
 
 ## 6. Tests
 
@@ -99,7 +100,7 @@ In the same pull request:
 
 ## 8. Verify and the pull request
 
-Run `.agents/skills/verify/scripts/select-checks.py --worktree` and every check it selects (`.agents/skills/verify/SKILL.md`); a change under a module selects the build, the architecture tests, and that module's tests. Before opening the pull request, confirm:
+Run `.agents/skills/verify/scripts/select-checks.py --worktree` and every check it selects (`.agents/skills/verify/SKILL.md`); a change under `src/Rva.Backend/` or `tests/` selects the .NET build and every .NET test project, including the architecture tests. Before opening the pull request, confirm:
 
 1. Each of the plan's test IDs for the feature maps to a passing test, and no other test changed result.
 2. "Review items" names every changed `.Contracts` file, and "Additions for review" names any public surface the plan did not.
@@ -111,4 +112,4 @@ The scaffolder leaves three things to the first feature. Add each before step 2:
 
 * **`I<Area>Queries` and `<Area>Queries.cs`**, if the feature has a contract method: the interface in the Contracts project root, its implementation `internal sealed` in the module root, and `services.AddScoped<I<Area>Queries, <Area>Queries>();` after the handlers. The interface is public surface (Inputs).
 * **The route group**, if it has an endpoint: the scaffolder's `Map<Area>Endpoints` calls `endpoints.MapGroup("/api/<route>")` and discards it; change it to `var group = endpoints.MapGroup("/api/<route>");` and map the endpoint on `group`.
-* **The integration harness**, for tests against a real database: copy from `tests/Rva.Modules.GridTopology.Integration.Tests/` `Infrastructure/PostgresContainerFixture.cs`, `TestDatabase.cs`, `RepositoryPaths.cs`, `ModuleServices.cs`, `ReadContext.cs`, `LogCapture.cs`, `StartGate.cs`, and `TopologyHostFactory.cs` (as `<Area>HostFactory.cs`), and `Hosting/ProblemAssertions.cs`, renaming the namespaces. In each copy, keep only what the feature's tests use: `ModuleServices` binds `<Area>`'s required settings and calls `Add<Area>Module`; the host factory supplies every setting the host requires; `ReadContext` keeps the lookups this module's tables need; `ProblemAssertions` strips `<Area>.` from the body and forbids `<schema>.`. `TestEndpoints.cs` and `FaultInjection/` are copied when an unexpected-failure test needs them.
+* **The integration harness**, for tests against a real database: copy from `tests/Rva.Modules.GridTopology.Integration.Tests/` `Infrastructure/PostgresContainerFixture.cs`, `TestDatabase.cs`, `RepositoryPaths.cs`, `ModuleServices.cs`, `ReadContext.cs`, `LogCapture.cs`, `StartGate.cs`, and `TopologyHostFactory.cs` (as `<Area>HostFactory.cs`), and `Hosting/ProblemAssertions.cs`, renaming the namespaces. In each copy, keep only what the feature's tests use: `ModuleServices` binds `<Area>`'s required settings and calls `Add<Area>Module`; the host factory supplies every setting the host requires; `ReadContext` keeps the lookups this module's tables need; `ProblemAssertions` forbids `<schema>.`. Pending (X12): stripping `<Area>.` from the body before the leak scan, as GridTopology does, is needed when `<schema>` is `<Area>` in lower case (the scan ignores case), but copying it is a review item: list it under "Additions for review". `TestEndpoints.cs` and `FaultInjection/` are copied when an unexpected-failure test needs them.
