@@ -1,5 +1,5 @@
 # Resilient VPP Aggregator (RVA)
-### *Staff-Level Distributed Energy Resource Management*
+### *Distributed Energy Resource Management*
 
 RVA is a utility-integrated, grid-aware Virtual Power Plant (VPP) platform. It orchestrates 500+ Distributed Energy Resources (DERs), mostly home and grid batteries, across a substation hierarchy, so a fleet of small assets can act as one dependable resource during the 2026 "AI-Electrification" grid surge.
 
@@ -8,7 +8,7 @@ It closes the gap between AI-driven forecasting and the physical limits of the g
 ## ⚡ Operating Model
 RVA follows a utility-run VPP program: the utility enrolls customer DERs and dispatches them to relieve the distribution grid (below the substation) and support the bulk system (above it). RVA is not a full DERMS. It models the grid only as deeply as it needs to respect its limits.
 
-A **third-party aggregator** model runs on the same fleet, grid model, telemetry and dispatch engine. The two models differ in exactly three places, each behind its own abstraction:
+A **third-party aggregator** model runs on the same fleet, grid model, telemetry, and dispatch engine. The two models differ in exactly three places, each behind its own abstraction:
 
 | | Utility-integrated | Third-party aggregator |
 |---|---|---|
@@ -50,4 +50,4 @@ The system uses a **Hybrid Modular Monolith** approach:
 - [`AGENTS.md`](AGENTS.md) and [`.ai/rules/`](.ai/rules/): engineering conventions and domain rules.
 
 ---
-*Designed around the Portland/PNW grid, focusing on local grid resilience and distributed intelligence. RVA is an independent project. It is not affiliated with or endorsed by any utility, and all grid topology and asset data is synthetic.*
+*Designed around the Portland/PNW grid, focusing on local grid resilience and distributed intelligence. RVA is an independent project. It is not affiliated with or endorsed by any utility, and all grid topology and asset data are synthetic.*
