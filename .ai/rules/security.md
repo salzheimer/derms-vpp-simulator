@@ -8,7 +8,7 @@ The target is alignment with NERC CIP; nothing is certified or assessed against 
 
 * **No password, key, or token in a committed settings file.** `appsettings*.json` hold connection strings without a password; the real values come from environment variables (`ConnectionStrings__Core`) or from a git-ignored `.env` file next to `infrastructure/docker/.env.example`, copied from it.
 * The one exception is the local development default: `docker-compose.yml` falls back to `${RVA_DB_PASSWORD:-password}`, and `.env.example` shows the same value. It is for a developer's machine only; never reuse it, or add another default, for anything deployed.
-* Tool and agent configuration (compose, MCP servers) reads secrets from the git-ignored `.env` files, never inline (`.gitignore`).
+* Compose, and any MCP server configuration added later (`.mcp/`), read secrets from the git-ignored `.env` files, never inline (`.gitignore`).
 * A missing connection string fails startup with the name of its key, never its value: `src/Rva.Backend/Rva.Host/Deployment/DeploymentSettingsRegistration.cs`.
 * Deployed secrets go in a managed vault, which arrives with the Phase 4 infrastructure as code (Key Vault).
 
@@ -20,17 +20,17 @@ Every error response is problem+json with a `code` and a `traceId`, and carries 
 
 * **Every write records an actor and a change reason**, set at the start of its transaction (`.ai/rules/csharp-monolith.md` section 9; `.ai/rules/module-conventions.md` section 4). A save outside the module's `UnitOfWork` throws.
 * Until the Identity module exists (Phase 3), the actor is the module's fixed system actor with `actor_type = system` (GridTopology plan, D17). Do not invent a user or service identity before then.
-* **Change records are append-only.** Never write code that updates or deletes a row in a `_history` table or an event table (`topology.grid_state_events`, `simulation.simulation_run_events`). The event tables' `trg_<table>_append_only` triggers reject it, and a change that removes or weakens one is never allowed. The history tables have no such trigger yet: only the versioning trigger should write them, and this rule is their only guard. Until the Audit module exists, the history tables are the only audit record of topology changes (GridTopology plan, R7).
+* **Change records are append-only.** Never write code that updates or deletes a row in a `_history` table or an event table (`topology.grid_state_events`, `simulation.simulation_run_events`). The event tables' `trg_<table>_append_only` triggers reject it, and a change that removes or weakens any `trg_<table>_append_only` trigger (including `topology.grid_nodes`') is never allowed. The history tables have no such trigger: only the versioning trigger writes them, and this rule is their only guard. Until the Audit module exists, the history tables are the only audit record of topology changes (GridTopology plan, R7).
 
 ### AI output is untrusted input
 
 * The Python sidecar advises and never decides (`.ai/rules/python-sidecar.md`, "The Consultant constraint"). Treat anything it returns like input from an external caller: validate it, and never let it reach a grid-impacting command except through the C# core's own checks.
-* Every dispatch, whatever its source, is capped by the grid's limits. Today those are the node ratings and per-asset limits in GridTopology (`ConstraintPathSnapshot`, `docs/architecture/module-contracts.md`); `OperatingEnvelope`, which a utility's DERMS may supply instead, has no phase yet (`MASTER_PLAN.md`, section 2).
+* Any code that dispatches caps every command, whatever its source, by the grid's limits (no dispatch code exists yet; see the Dispatch row under "What is planned"). Today those limits are the node ratings and per-asset limits in GridTopology (`ConstraintPathSnapshot`, `docs/architecture/module-contracts.md`); `OperatingEnvelope`, which a utility's DERMS may supply instead, has no phase yet (`MASTER_PLAN.md`, section 2).
 * Nothing calls the sidecar yet. The calls, their Polly circuit breaker, and the Safe-Fail defaults arrive in Phase 2.
 
 ### Access control today
 
-No endpoint and no MQTT client is authenticated yet: the host maps no authentication or authorization, and the development broker allows anonymous clients (`infrastructure/mosquitto/mosquitto.conf`). Do not expose either outside a developer's machine or a test environment, and do not add an ad hoc authentication scheme (API keys, basic auth, a custom header) ahead of the planned ones below; ask instead.
+No endpoint and no MQTT client is authenticated yet: the host maps no authentication or authorization, and the development broker allows anonymous clients (`infrastructure/mosquitto/mosquitto.conf`). Do not expose either outside a developer's machine or a test environment. Never skip or relax a check because a caller is on localhost, an internal address, or the compose network: network position never implies trust. Do not add an ad hoc authentication scheme (API keys, basic auth, a custom header) ahead of the planned ones below; ask instead.
 
 ### Dispatch: substation-level balance
 
