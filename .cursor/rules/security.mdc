@@ -1,5 +1,5 @@
 ---
-description: Audit, Zero Trust, RBAC, and substation-level dispatch limits
+description: Security now (secrets, no internals in responses, actor and reason on writes, AI output as untrusted input, substation-level dispatch) and planned by phase (JWT, OIDC RBAC, Audit, Zero Trust)
 alwaysApply: true
 ---
 
