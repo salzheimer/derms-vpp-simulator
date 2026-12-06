@@ -1,5 +1,5 @@
 ---
-description: Python AI sidecar is a consultant with no dispatch authority
+description: Python AI sidecar - a consultant with no dispatch authority; recommendation shape, input validation, errors, data sources, layout, tests
 globs: src/Rva.Intelligence/**/*.py,src/Rva.Intelligence/**/requirements*.txt
 alwaysApply: false
 ---
