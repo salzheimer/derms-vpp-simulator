@@ -20,7 +20,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 - **Reconciliation Loop** continuously compares commanded state vs. actual telemetry.
 - **Anti-Corruption Layer (ACL)** on MQTT ingestion into the domain model.
 - **CQRS / Saga** for command handling and the reconciliation workflow.
-- **Immutable audit trail** via Serilog `AuditTo` — append-only, tamper-evident.
+- **Immutable audit trail** via Serilog `AuditTo` — append-only, tamper-evident (the Audit module, Phase 4; until then, the history and event tables).
 
 ## How the AI layer is organized
 
@@ -43,7 +43,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 - `.ai/rules/python-sidecar.md` — sidecar conventions, the Consultant constraint.
 - `.ai/rules/testing.md` — test frameworks (xUnit v3 on Microsoft.Testing.Platform, pgTAP, pytest), approved test packages, where test projects live; read before adding or changing any test project.
 - `.ai/rules/domain-glossary.md` — domain terms (DER, `Asset`, `GridNode` hierarchy, `TechnologyType`, etc.).
-- `.ai/rules/security.md` — audit, RBAC, NERC CIP, Zero Trust, geospatial dispatch rule.
+- `.ai/rules/security.md` — what applies now (secrets, no internals in responses, actor and reason on every write, AI output as untrusted input, substation-level dispatch) and what is planned, by phase (JWT, OIDC RBAC, the Audit module, Zero Trust).
 - `.ai/plans/MASTER_PLAN.md` — roadmap and phases; `.ai/plans/AI_HARNESS_PLAN.md` — hardening the AI harness.
 - `docs/architecture/` — diagrams of the target design (project structure, module dependencies, runtime, module contracts, data model, model validation scenarios). Rules win when they disagree; a change that affects a diagram updates it in the same pull request.
 
