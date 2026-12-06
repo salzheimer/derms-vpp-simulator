@@ -70,6 +70,8 @@ The folders are listed in `csharp-monolith.md` section 4. Within them:
 
 * **One folder per feature** under `Features/`, holding its handler and, when it has one, its endpoint and request and response types. Handlers are called directly; there is no mediator library.
 * **`Features/Reads/`** holds read helpers that several features share (for example the `asOf` argument). A helper one feature uses stays in that feature's folder.
+* **Response types:** a response the endpoint maps from a contract snapshot goes in the endpoint file, below the endpoint class, with a static `From(<Snapshot>)` that turns shared units into plain numbers: `GetAssetResponse` in `Features/GetAsset/GetAssetEndpoint.cs`. A response the handler builds itself, in an endpoint-only feature with no snapshot, goes in `<Feature>Response.cs`: `Features/GetSubstationTree/SubstationTreeResponse.cs`.
+* **Request types:** a request body is a record in `<Feature>Request.cs` whose members are all nullable, so a missing field reaches the handler and is a Validation error with the module's error code, not a binding failure without one: `Features/RecordGridStateEvent/RecordGridStateEventRequest.cs`.
 * **`Http/`** holds the module's HTTP plumbing that is not one feature's: the `Result` to problem+json mapping, and shared response shapes (`Http/GeoJson.cs`).
 * **Endpoints:** each feature's endpoint class has a static `Map(IEndpointRouteBuilder group)`, and `Map<Area>Endpoints` groups them under `/api/<area>`. External callers name things by natural code, not surrogate id. Example: `Features/GetAsset/GetAssetEndpoint.cs`.
 * **`<Area>Queries.cs`** implements the module's contract interface, and each method delegates to its feature's handler: `GridTopologyQueries.cs`.
