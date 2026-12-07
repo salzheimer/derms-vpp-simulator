@@ -1,5 +1,5 @@
 ---
-description: Domain terms for DERs, assets, grid hierarchy, envelopes, and dispatch limits. Use when naming or modeling grid concepts.
+description: Domain terms (DERs, assets, grid hierarchy, grid state, constraint path, limits) and plan and test terms (S/EF/UF, U1-U5, plan IDs, fixtures). Use when naming or modeling grid concepts, or reading a step plan or test name.
 alwaysApply: false
 ---
 

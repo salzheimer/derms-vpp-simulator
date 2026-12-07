@@ -42,7 +42,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 - `.ai/rules/sql-ddl.md` — SQL DDL standard: required table/column comments and their checked format, naming, types; read before writing or changing any SQL.
 - `.ai/rules/python-sidecar.md` — the Consultant constraint and how to check it, what the sidecar has today, the shape of a recommendation, input validation, errors and time, data sources, layout and the image, tests.
 - `.ai/rules/testing.md` — test frameworks (xUnit v3 on Microsoft.Testing.Platform, pgTAP, pytest), approved test packages, where test projects live; read before adding or changing any test project.
-- `.ai/rules/domain-glossary.md` — domain terms (DER, `Asset`, `GridNode` hierarchy, `TechnologyType`, etc.).
+- `.ai/rules/domain-glossary.md` — domain terms (DER, `Asset`, `GridNode` hierarchy, grid state, constraint path, etc.) and the terms and IDs used in step plans and test names (S/EF/UF, U1–U5, fixtures A–D).
 - `.ai/rules/security.md` — what applies now (secrets, no internals in responses, actor and reason on every write, AI output as untrusted input, substation-level dispatch) and what is planned, by phase (JWT, OIDC RBAC, the Audit module, Zero Trust).
 - `.ai/plans/MASTER_PLAN.md` — roadmap and phases; `.ai/plans/AI_HARNESS_PLAN.md` — hardening the AI harness.
 - `docs/architecture/` — diagrams of the target design (project structure, module dependencies, runtime, module contracts, data model, model validation scenarios). Rules win when they disagree; a change that affects a diagram updates it in the same pull request.
