@@ -40,7 +40,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 - `.ai/rules/csharp-monolith.md` — C# module layout, conventions, sovereignty principle.
 - `.ai/rules/module-conventions.md` — how module code works: `Result` and error kinds, error codes, problem details, `UnitOfWork`, `TimeProvider`, as-of reads, options, readiness, feature folders; GridTopology is the reference.
 - `.ai/rules/sql-ddl.md` — SQL DDL standard: required table/column comments and their checked format, naming, types; read before writing or changing any SQL.
-- `.ai/rules/python-sidecar.md` — sidecar conventions, the Consultant constraint.
+- `.ai/rules/python-sidecar.md` — the Consultant constraint and how to check it, what the sidecar has today, the shape of a recommendation, input validation, errors and time, data sources, layout and the image, tests.
 - `.ai/rules/testing.md` — test frameworks (xUnit v3 on Microsoft.Testing.Platform, pgTAP, pytest), approved test packages, where test projects live; read before adding or changing any test project.
 - `.ai/rules/domain-glossary.md` — domain terms (DER, `Asset`, `GridNode` hierarchy, `TechnologyType`, etc.).
 - `.ai/rules/security.md` — what applies now (secrets, no internals in responses, actor and reason on every write, AI output as untrusted input, substation-level dispatch) and what is planned, by phase (JWT, OIDC RBAC, the Audit module, Zero Trust).

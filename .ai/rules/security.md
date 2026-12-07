@@ -14,7 +14,7 @@ The target is alignment with NERC CIP; nothing is certified or assessed against 
 
 ### No internal details in responses
 
-Every error response is problem+json with a `code` and a `traceId`, and carries no exception text, SQL, SQLSTATE, constraint name, stack trace, or connection string; neither does a readiness or health description. The rule is `.ai/rules/module-conventions.md` section 3; the host side is `src/Rva.Backend/Rva.Host/Errors/ProblemDetailsRegistration.cs`, and `ProblemAssertions.AssertSanitizedProblemAsync` (`tests/Rva.Modules.GridTopology.Integration.Tests/Hosting/ProblemAssertions.cs`) checks every endpoint failure against it.
+Every backend error response is problem+json with a `code` and a `traceId`, and carries no exception text, SQL, SQLSTATE, constraint name, stack trace, or connection string; neither does a readiness or health description. The rule is `.ai/rules/module-conventions.md` section 3; the host side is `src/Rva.Backend/Rva.Host/Errors/ProblemDetailsRegistration.cs`, and `ProblemAssertions.AssertSanitizedProblemAsync` (`tests/Rva.Modules.GridTopology.Integration.Tests/Hosting/ProblemAssertions.cs`) checks every endpoint failure against it. The Python sidecar keeps the same no-internals rule in its own format (`.ai/rules/python-sidecar.md`, section 5).
 
 ### Who and why, on every write
 
