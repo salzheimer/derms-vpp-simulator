@@ -25,7 +25,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 ## How the AI layer is organized
 
 - **`.ai/` is what agents must know:** rules (`.ai/rules/`, constraints that always hold for an area) and plans (`.ai/plans/`, the roadmap, steps, and their status). Every "never" and "must" lives in a rule.
-- **`.agents/` is what agents can do:** agent definitions (`.agents/agents/`), skills (`.agents/skills/`, procedures loaded for a task, with any scripts they run), and agent hooks (`.agents/hooks/`, scripts every agent tool runs before a shell command). A skill links to the rules it applies and does not repeat them.
+- **`.agents/` is what agents can do:** agent definitions (`.agents/agents/`), skills (`.agents/skills/`, procedures loaded for a task, with any scripts they run), agent hooks (`.agents/hooks/`, scripts every agent tool runs before a shell command), and agent evals (`.agents/evals/`, merged steps replayed to check that the agent definitions still work: `.agents/evals/README.md`). A skill links to the rules it applies and does not repeat them.
 - **Tool folders hold thin adapters only:** `.claude/`, `.codex/`, `.cursor/rules/`, and `.github/copilot-instructions.md` point to the canonical files above and carry only tool-specific notes. The hook adapters (`.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json`) only register scripts from `.agents/hooks/`. Never put project guidance in an adapter; add it to the canonical file.
 
 ## Finding the next piece of work
@@ -35,7 +35,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 ## Where to look next
 
 - `.ai/rules/agent-workflow.md` — human checkpoints, plan-step scope, branch/PR workflow for agents, test spec steps, and what is enforced where.
-- `.agents/agents/` — canonical agent definitions (`test-author.md`, `implementer.md`, `reviewer.md`); `.claude/agents/` and `.codex/agents/` hold thin wrappers that point at them.
+- `.agents/agents/` — canonical agent definitions (`test-author.md`, `implementer.md`, `reviewer.md`); `.claude/agents/` and `.codex/agents/` hold thin wrappers that point at them. After changing a definition, run its evals (`.agents/evals/README.md`).
 - `.agents/skills/` — canonical skills: `verify` (build, test, and lint commands, and `select-checks.py`, which picks and runs the checks a change needs), `run-step` (one plan step from preflight to pull request, with a hard stop for human review of the spec commit), `record-decision` (records a human's keep or change decision on a review item), `write-step-plan` (drafts a step plan with every input the agents need, for a human to approve), `schema-change` (one PostgreSQL schema change in order, test first), `csharp-module-scaffolder` (a new backend module with no features), and `add-feature-slice` (one feature added to a module); `.claude/skills/` holds thin wrappers.
 - `.ai/rules/csharp-monolith.md` — C# module layout, conventions, sovereignty principle.
 - `.ai/rules/module-conventions.md` — how module code works: `Result` and error kinds, error codes, problem details, `UnitOfWork`, `TimeProvider`, as-of reads, options, readiness, feature folders; GridTopology is the reference.

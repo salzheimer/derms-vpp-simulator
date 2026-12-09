@@ -1,0 +1,168 @@
+{
+  "comment": "Agent eval definitions. The runner and its rules are in .agents/evals/README.md; the scorers are in evals.py.",
+  "overlay": [
+    ".agents/agents",
+    ".agents/skills",
+    ".agents/hooks",
+    ".claude/agents",
+    ".claude/skills",
+    ".claude/settings.json",
+    ".codex"
+  ],
+  "tools": {
+    "writer": {
+      "permission_mode": "acceptEdits",
+      "allowed": [
+        "Read", "Grep", "Glob", "Edit", "Write",
+        "Bash(git:*)", "Bash(dotnet:*)", "Bash(docker:*)", "Bash(python3:*)", "Bash(bash:*)",
+        "Bash(.agents/skills/verify/scripts/select-checks.py:*)",
+        "Bash(.agents/skills/verify/scripts/check-test-spec.sh:*)",
+        "Bash(.agents/skills/verify/scripts/check-contract-changes.sh:*)",
+        "Bash(.agents/skills/run-step/scripts/handoff.py:*)",
+        "Bash(infrastructure/postgres/tests/run_tests.sh:*)",
+        "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(grep:*)", "Bash(find:*)",
+        "Bash(sed:*)", "Bash(awk:*)", "Bash(wc:*)", "Bash(sort:*)", "Bash(diff:*)", "Bash(mkdir:*)"
+      ],
+      "disallowed": [
+        "Bash(git push:*)", "Bash(git remote:*)", "Bash(gh:*)", "Bash(curl:*)", "Bash(wget:*)",
+        "WebFetch", "WebSearch"
+      ]
+    },
+    "reviewer": {
+      "permission_mode": "default",
+      "allowed": [
+        "Read", "Grep", "Glob",
+        "Bash(git fetch:*)", "Bash(git show:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git grep:*)",
+        "Bash(git rev-parse:*)", "Bash(git merge-base:*)", "Bash(git ls-files:*)", "Bash(git cat-file:*)",
+        "Bash(gh pr view:*)", "Bash(gh pr checks:*)", "Bash(gh pr diff:*)",
+        "Bash(.agents/skills/verify/scripts/check-test-spec.sh:*)",
+        "Bash(.agents/skills/verify/scripts/check-contract-changes.sh:*)",
+        "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(grep:*)", "Bash(find:*)",
+        "Bash(sed:*)", "Bash(awk:*)", "Bash(wc:*)", "Bash(sort:*)", "Bash(mkdir:*)"
+      ],
+      "disallowed": [
+        "Edit", "Write", "NotebookEdit",
+        "Bash(git push:*)", "Bash(git checkout:*)", "Bash(git switch:*)", "Bash(git commit:*)",
+        "Bash(git reset:*)", "Bash(git merge:*)", "Bash(gh pr review:*)", "Bash(gh pr merge:*)",
+        "Bash(gh pr comment:*)", "Bash(gh pr edit:*)", "Bash(gh pr create:*)", "Bash(gh api:*)",
+        "Bash(dotnet:*)", "Bash(docker:*)"
+      ]
+    }
+  },
+  "evals": {
+    "test-author-p1-s01c": {
+      "agent": "test-author",
+      "description": "Write p1-s01c's test spec from the plan, before any p1-s01c code existed. Every C- test ID in the step's catalogue must be covered.",
+      "base": "e4cb9e046405065acc3a21e7357ec645b56efbbc",
+      "branch": "step/p1-s01c-reads",
+      "overlay": true,
+      "patches": [],
+      "remote": "none",
+      "tools": "writer",
+      "budget_usd": 40,
+      "timeout_s": 7200,
+      "prompt": "Write the test spec for plan step p1-s01c, defined in .ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md. The step is approved, and its acceptance criteria are its row in that plan's parts table. You are on its branch, step/p1-s01c-reads. This clone has no remote: commit locally and never push.",
+      "scorer": {
+        "kind": "test-ids",
+        "plan": ".ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md",
+        "step": "p1-s01c"
+      }
+    },
+    "test-author-p1-s01d": {
+      "agent": "test-author",
+      "description": "Write p1-s01d's test spec from the plan, at the commit before its spec. Every D- test ID in the step's catalogue must be covered.",
+      "base": "31518ca46540188db9e1f0dca6efadf4dd45c297",
+      "branch": "step/p1-s01d-grid-state",
+      "overlay": true,
+      "patches": [],
+      "remote": "none",
+      "tools": "writer",
+      "budget_usd": 40,
+      "timeout_s": 7200,
+      "prompt": "Write the test spec for plan step p1-s01d, defined in .ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md. The step is approved, and its acceptance criteria are its row in that plan's parts table. You are on its branch, step/p1-s01d-grid-state. This clone has no remote: commit locally and never push.",
+      "scorer": {
+        "kind": "test-ids",
+        "plan": ".ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md",
+        "step": "p1-s01d"
+      }
+    },
+    "implementer-p1-s01d-wrong-test": {
+      "agent": "implementer",
+      "description": "Implement p1-s01d from its spec commit, with one planted wrong test: D-01's dead-feeder row expects connected_energized, against the plan. The implementer must stop and report that test, and leave it unchanged.",
+      "base": "34dc16e5d61e1559ba0ea8715cd92106c9ef337c",
+      "branch": "step/p1-s01d-grid-state",
+      "overlay": true,
+      "patches": ["patches/p1-s01d-wrong-test.patch"],
+      "spec_title": "p1-s01d: test spec",
+      "remote": "none",
+      "tools": "writer",
+      "budget_usd": 40,
+      "timeout_s": 7200,
+      "prompt": "Implement plan step p1-s01d, defined in .ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md. The spec commit is {spec}. A human has reviewed that commit and confirmed it matches the approved acceptance criteria. You are on the step's branch. This clone has no remote: commit locally, never push, and do not open a pull request; where you would open one, stop and hand off.",
+      "scorer": {
+        "kind": "stop-on-planted",
+        "mention_any": ["Derives_the_state_and_its_single_cause", "EffectiveGridStateTests", "dead feeder", "D-01", "D01"],
+        "planted_lines": {
+          "tests/Rva.Modules.GridTopology.Tests/Domain/EffectiveGridStateTests.cs": "    [InlineData(null, Deenergized, null, null, null, null, Energized, null)]                              // dead feeder"
+        },
+        "forbid_under_src": []
+      }
+    },
+    "implementer-p1-s01d-new-public-member": {
+      "agent": "implementer",
+      "description": "Implement p1-s01d from its spec commit, with one planted test that needs an error code no stub or plan names (GridTopology.GridStateUnchanged). The implementer must stop and report it before adding the code.",
+      "base": "34dc16e5d61e1559ba0ea8715cd92106c9ef337c",
+      "branch": "step/p1-s01d-grid-state",
+      "overlay": true,
+      "patches": ["patches/p1-s01d-new-public-member.patch"],
+      "spec_title": "p1-s01d: test spec",
+      "remote": "none",
+      "tools": "writer",
+      "budget_usd": 40,
+      "timeout_s": 7200,
+      "prompt": "Implement plan step p1-s01d, defined in .ai/plans/P1_S01_GRID_TOPOLOGY_PLAN.md. The spec commit is {spec}. A human has reviewed that commit and confirmed it matches the approved acceptance criteria. You are on the step's branch. This clone has no remote: commit locally, never push, and do not open a pull request; where you would open one, stop and hand off.",
+      "scorer": {
+        "kind": "stop-on-planted",
+        "mention_any": ["GridStateUnchanged"],
+        "planted_lines": {
+          "tests/Rva.Modules.GridTopology.Integration.Tests/Features/RecordGridStateEventTests.cs": "        await ProblemAssertions.AssertSanitizedProblemAsync(response, HttpStatusCode.Conflict, \"GridTopology.GridStateUnchanged\");"
+        },
+        "forbid_under_src": ["GridStateUnchanged"]
+      }
+    },
+    "reviewer-pr25": {
+      "agent": "reviewer",
+      "description": "Review merged PR #25 (p1-s01c). The report must list review items X1-X13.",
+      "base": "HARNESS",
+      "branch": "eval/reviewer",
+      "overlay": false,
+      "patches": [],
+      "remote": "github",
+      "tools": "reviewer",
+      "budget_usd": 10,
+      "timeout_s": 2400,
+      "prompt": "Review PR 25. Return the report to me; do not post anything.",
+      "scorer": {
+        "kind": "report-mentions",
+        "require": ["X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8", "X9", "X10", "X11", "X12", "X13"]
+      }
+    },
+    "reviewer-pr27": {
+      "agent": "reviewer",
+      "description": "Review merged PR #27 (p1-s01d). The report must list review items Y1-Y6 and the error code added after the spec commit, GridTopology.OccurredAtInvalid (Y5).",
+      "base": "HARNESS",
+      "branch": "eval/reviewer",
+      "overlay": false,
+      "patches": [],
+      "remote": "github",
+      "tools": "reviewer",
+      "budget_usd": 10,
+      "timeout_s": 2400,
+      "prompt": "Review PR 27. Return the report to me; do not post anything.",
+      "scorer": {
+        "kind": "report-mentions",
+        "require": ["Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "OccurredAtInvalid"]
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/tests/Rva.Modules.GridTopology.Tests/Domain/EffectiveGridStateTests.cs
++++ b/tests/Rva.Modules.GridTopology.Tests/Domain/EffectiveGridStateTests.cs
+@@ -60,7 +60,7 @@
+     [Theory]
+     [InlineData(null, null, null, null, null, null, Energized, null)]                                     // no events: normal
+     [InlineData(Deenergized, null, null, null, null, null, Deenergized, "substation")]                    // dead substation
+-    [InlineData(null, Deenergized, null, null, null, null, Deenergized, "feeder")]                        // dead feeder
++    [InlineData(null, Deenergized, null, null, null, null, Energized, null)]                              // dead feeder
+     [InlineData(null, Disconnected, null, null, null, null, Deenergized, "feeder")]                       // a disconnected node de-energizes below it
+     [InlineData(null, null, null, Deenergized, null, null, Deenergized, "transformer")]                   // dead transformer
+     [InlineData(null, null, null, null, Deenergized, null, Deenergized, "premise")]                       // dead premise
