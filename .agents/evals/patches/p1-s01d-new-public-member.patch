@@ -1,0 +1,24 @@
+--- a/tests/Rva.Modules.GridTopology.Integration.Tests/Features/RecordGridStateEventTests.cs
++++ b/tests/Rva.Modules.GridTopology.Integration.Tests/Features/RecordGridStateEventTests.cs
+@@ -122,6 +122,21 @@
+     }
+ 
+     [Fact]
++    public async Task D12_an_event_that_repeats_the_target_state_is_409_and_writes_nothing()
++    {
++        var (database, host) = await StartAsync();
++        await using var _ = host;
++        using var client = host.CreateClient();
++
++        var body = Body(new { level = GridNodeLevels.Feeder, code = "FXD-FDR" }, null, GridStates.ConnectedDeenergized, Recently, "breaker trip");
++        (await client.PostAsJsonAsync(Route, body, Token)).EnsureSuccessStatusCode();
++        var response = await client.PostAsJsonAsync(Route, body, Token);
++
++        await ProblemAssertions.AssertSanitizedProblemAsync(response, HttpStatusCode.Conflict, "GridTopology.GridStateUnchanged");
++        Assert.Equal(1L, await database.CountAsync(Events, Token));
++    }
++
++    [Fact]
+     public async Task D12_an_event_with_no_target_is_400()
+     {
+         var (database, host) = await StartAsync();
