@@ -76,6 +76,16 @@ run allow "$on_step" 'git push origin main2'
 # Merging pull requests.
 run block "$on_step" 'gh pr merge 36 --merge'
 run block "$on_step" 'gh api -X PUT repos/o/r/pulls/36/merge'
+run block "$on_step" "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'"
+run block "$on_step" "gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"x\"}) { clientMutationId } }'"
+# Approving pull requests.
+run block "$on_step" 'gh pr review 36 --approve'
+run block "$on_step" 'gh pr review 36 -a -b ok'
+run block "$on_step" 'gh api -X POST repos/o/r/pulls/36/reviews -f event=APPROVE'
+run block "$on_step" "gh api graphql -f query='mutation { addPullRequestReview(input: {pullRequestId: \"x\", event: APPROVE}) { clientMutationId } }'"
+run allow "$on_step" 'gh pr review 36 --comment -b "see the report"'
+run allow "$on_step" 'gh api repos/o/r/pulls/36/reviews'
+run allow "$on_step" "gh api graphql -f query='{ viewer { login } }'"
 run allow "$on_step" 'gh pr create --base main --body-file pr.md'
 run allow "$on_step" 'gh pr view 36'
 # Compound and wrapped commands.

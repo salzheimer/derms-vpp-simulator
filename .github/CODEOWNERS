@@ -1,8 +1,13 @@
 # Code owners (AI_HARNESS_PLAN.md, ai-08). A pull request that changes one of these paths asks the owner for review.
-# These are the files that steer agents or check their work: the harness, the tool adapters and git hooks, the
-# architecture and pgTAP tests, and the module contracts. Review is required only once the main ruleset is
-# enforced (.ai/rules/agent-workflow.md, "Validation and Enforcement").
+# The main ruleset requires a code owner's approval (.ai/rules/agent-workflow.md, "Validation and Enforcement"), so
+# an approval from an agent's GitHub App never counts (.agents/identity/README.md).
 # Later lines take precedence; keep one owner per line so a new owner can be added in one place.
+
+# Everything: no pull request merges without a human code owner's approval or the owner's bypass.
+*                                   @salzheimer
+
+# The files that steer agents or check their work: the harness, the tool adapters and git hooks, the architecture
+# and pgTAP tests, and the module contracts. Listed on their own so a second owner can be added for them alone.
 
 # Agent instructions and the harness
 /AGENTS.md                          @salzheimer

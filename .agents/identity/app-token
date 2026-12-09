@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Prints a GitHub App installation token for one agent tool (.agents/identity/README.md).
+#
+# Usage: app-token [agent]     agent defaults to $RVA_AGENT (claude, codex, copilot, ...)
+#
+# Reads ~/.config/rva-agent/<agent>.env (or $RVA_AGENT_CONFIG_DIR/<agent>.env), which holds:
+#   APP_ID=<the app's ID>
+#   INSTALLATION_ID=<the installation's ID on this repository>
+#   PRIVATE_KEY=<path to the app's .pem private key>
+# The file is read as KEY=VALUE lines, never sourced. The private key and the config stay outside the repo.
+#
+# Signs a JWT with the private key (openssl), exchanges it for an installation token (curl, api.github.com), and
+# caches the token in the repo's git directory (.git/rva-agent/<agent>.token, mode 600) until 5 minutes before it
+# expires. A cache that cannot be written is skipped, not an error.
+# Exit status: 0 with the token on stdout; 1 with the reason on stderr. It never falls back to another identity.
+
+set -euo pipefail
+
+die() { echo "app-token: $*" >&2; exit 1; }
+
+agent=${1:-${RVA_AGENT:-}}
+[ -n "$agent" ] || die "no agent named (pass one, or set RVA_AGENT)"
+case $agent in *[!a-z0-9-]*) die "agent name must be lowercase letters, digits, and dashes: $agent" ;; esac
+
+conf=${RVA_AGENT_CONFIG_DIR:-$HOME/.config/rva-agent}/$agent.env
+[ -r "$conf" ] || die "no config at $conf (see .agents/identity/README.md)"
+
+APP_ID='' INSTALLATION_ID='' PRIVATE_KEY=''
+while IFS='=' read -r key value; do
+    value=${value%$'\r'}
+    case $key in
+        APP_ID) APP_ID=$value ;;
+        INSTALLATION_ID) INSTALLATION_ID=$value ;;
+        PRIVATE_KEY) PRIVATE_KEY=$value ;;
+    esac
+done < "$conf"
+PRIVATE_KEY=${PRIVATE_KEY/#\~/$HOME}
+case $APP_ID in '' | *[!0-9]*) die "$conf: APP_ID must be the app's numeric ID" ;; esac
+case $INSTALLATION_ID in '' | *[!0-9]*) die "$conf: INSTALLATION_ID must be a number" ;; esac
+[ -r "$PRIVATE_KEY" ] || die "$conf: PRIVATE_KEY is not a readable file: $PRIVATE_KEY"
+
+now=$(date +%s)
+
+cache=''
+if git_dir=$(git rev-parse --git-common-dir 2>/dev/null); then
+    cache="$(cd "$git_dir" && pwd)/rva-agent/$agent.token"
+fi
+if [ -n "$cache" ] && [ -r "$cache" ]; then
+    { read -r expires; read -r token; } < "$cache" || true
+    case ${expires:-} in '' | *[!0-9]*) ;; *)
+        if [ $((expires - now)) -gt 300 ] && [ -n "${token:-}" ]; then
+            printf '%s\n' "$token"
+            exit 0
+        fi ;;
+    esac
+fi
+
+b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+payload=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $((now - 60)) $((now + 540)) "$APP_ID" | b64url)
+signature=$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$PRIVATE_KEY" | b64url) \
+    || die "could not sign with $PRIVATE_KEY"
+jwt="$header.$payload.$signature"
+
+# The JWT goes to curl on stdin, not in its arguments, so it never shows in the process list.
+response=$(printf 'Authorization: Bearer %s\n' "$jwt" | curl -sS --max-time 20 -X POST \
+    -H @- -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
+    -w '\n%{http_code}' "https://api.github.com/app/installations/$INSTALLATION_ID/access_tokens") \
+    || die "could not reach api.github.com (in a sandbox, api.github.com must be an allowed domain)"
+status=${response##*$'\n'}
+body=${response%$'\n'*}
+[ "$status" = 201 ] || die "GitHub refused the token request (HTTP $status): $(printf '%s' "$body" | head -c 300)"
+
+parsed=$(printf '%s' "$body" | python3 -c '
+import datetime, json, sys
+d = json.load(sys.stdin)
+exp = datetime.datetime.fromisoformat(d["expires_at"].replace("Z", "+00:00"))
+print(int(exp.timestamp()))
+print(d["token"])
+') || die "could not read GitHub's token response"
+expires=${parsed%%$'\n'*}
+token=${parsed#*$'\n'}
+
+if [ -n "$cache" ]; then
+    (
+        umask 077
+        mkdir -p "${cache%/*}" && printf '%s\n%s\n' "$expires" "$token" > "$cache.$$" && mv -f "$cache.$$" "$cache"
+    ) 2>/dev/null || rm -f "$cache.$$" 2>/dev/null || true
+fi
+printf '%s\n' "$token"

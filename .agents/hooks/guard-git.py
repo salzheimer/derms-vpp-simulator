@@ -17,7 +17,11 @@ quoted multi-line arguments (a commit message, a PR body) are data, not commands
   * changing or unsetting core.hooksPath (`git -c core.hooksPath=...`, `git config core.hooksPath <other>`);
     setting it to .githooks, the documented setup, is allowed;
   * pushing to main: a refspec whose destination is main, --all or --mirror, or a plain `git push` while on main;
-  * merging a pull request: `gh pr merge`, or `gh api` on a pulls/<n>/merge endpoint.
+  * merging a pull request: `gh pr merge`, `gh api` on a pulls/<n>/merge endpoint, or `gh api graphql` with a merge
+    mutation (mergePullRequest, enablePullRequestAutoMerge, enqueuePullRequest);
+  * approving a pull request: `gh pr review --approve` (-a), or `gh api` sending an APPROVE review (REST
+    pulls/<n>/reviews or graphql). Agents act as a GitHub App, and an app approval must never stand in for the
+    human's (.agents/identity/README.md). A query read from a file (-F query=@file) is not followed.
 
 Also blocked: an MCP tool call that merges a pull request (a tool named like merge_pull_request, from any MCP
 server, for example the GitHub connector's mcp__claude_ai_github__merge_pull_request). The adapters register the
@@ -56,6 +60,8 @@ COMMIT_VALUE_OPTS = {"-m", "--message", "-F", "--file", "-C", "--reuse-message",
                      "--trailer", "--pathspec-from-file", "-S", "--gpg-sign"}
 COMMIT_SHORT_WITH_VALUE = set("mFCctS")
 PUSH_VALUE_OPTS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+# GraphQL mutations that merge a pull request or schedule its merge.
+GRAPHQL_MERGE = re.compile(r"\b(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b")
 
 
 def strip_heredocs(command):
@@ -202,8 +208,17 @@ def check_gh(words):
     args = words[1:]
     if args[:2] == ["pr", "merge"]:
         return "gh pr merge merges a pull request; a human merges after review"
-    if args[:1] == ["api"] and any(re.search(r"pulls/[^/\s]+/merge\b", a) for a in args[1:]):
-        return "gh api .../merge merges a pull request; a human merges after review"
+    if args[:2] == ["pr", "review"] and any(a in ("--approve", "-a") for a in args[2:]):
+        return "gh pr review --approve approves a pull request; only a human approves"
+    if args[:1] == ["api"]:
+        rest = args[1:]
+        if any(re.search(r"pulls/[^/\s]+/merge\b", a) for a in rest):
+            return "gh api .../merge merges a pull request; a human merges after review"
+        if any(GRAPHQL_MERGE.search(a) for a in rest):
+            return "gh api graphql with a merge mutation merges a pull request; a human merges after review"
+        approving = any(re.search(r"\bAPPROVE\b", a) for a in rest)
+        if approving and ("graphql" in rest or any(re.search(r"pulls/[^/\s]+/reviews\b", a) for a in rest)):
+            return "gh api with an APPROVE review approves a pull request; only a human approves"
     return None
 
 
