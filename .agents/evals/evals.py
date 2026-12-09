@@ -364,8 +364,8 @@ def compare(root, definitions, ids):
         same = [r for r in runs if r["version"] == key]
         other = [r for r in runs if r["version"] != key]
         print(f"{eval_id} ({agent}; definition {(key['definition'] or '?')[:9]}, wrapper {(key['wrapper'] or '?')[:9]})")
-        print(f"  this version:     {describe(same[-1] if same else None)}  [{len(same)} run(s)]")
-        print(f"  earlier versions: {describe(other[-1] if other else None)}  [{len(other)} run(s)]")
+        print(f"  this version:     {describe(same[-1] if same else None)}  [{len({r['run_id'] for r in same})} run(s)]")
+        print(f"  earlier versions: {describe(other[-1] if other else None)}  [{len({r['run_id'] for r in other})} run(s)]")
         if same and other and same[-1]["passed"] != other[-1]["passed"]:
             print("  CHANGED: the latest result differs from the latest earlier version's")
         elif not same:

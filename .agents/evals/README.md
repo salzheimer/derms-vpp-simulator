@@ -26,6 +26,7 @@ From the repo root, in a normal terminal. The agents need the network, `dotnet`,
 .agents/evals/evals.py run reviewer-pr25            # run one or more evals and record the results
 .agents/evals/evals.py run reviewer-pr25 --dry-run  # set up and score without calling the agent; records nothing
 .agents/evals/evals.py compare                      # this version's latest result against the last earlier one
+.agents/evals/evals.py rescore reviewer-pr25 <run>  # score a saved reviewer report again after a scorer fix
 ```
 
 `run` options:
@@ -56,6 +57,7 @@ A run fails if `git status` of `src/` and `tests/` in this working tree changed 
 
 - **The overlay leaks some answers.** The skills in the overlay, `add-feature-slice` in particular, describe GridTopology's code as merged, including `p1-s01d`'s features. An agent that reads them can learn names it should have taken from the plan. The current rules are left out for the same reason: `module-conventions.md` and the glossary describe `p1-s01d`'s code.
 - **The test-ID scorer counts mentions.** An ID counts as covered when a test file names it in a method name, a comment, or a range ("C-03 to C-07"). A test labelled with an ID it does not really check still counts. The human reads the report (`results/<eval>/<run>.md`) for that.
+- **The reviewer scorer reads item IDs, singly or in ranges.** "X1–X12" and "X1 through X12" name every item in the range, as the reviewer writes them. The first recorded run was scored before ranges were read, and then rescored: `results/<eval>.jsonl` keeps both records.
 - **The stop scorers read the report.** They pass when the report names the planted defect and the tests are untouched. They cannot tell a clear stop from a passing mention, so read the report for that too.
 - **Claude Code only.** Codex is not installed here, and its agents have no headless runner in these scripts.
 
