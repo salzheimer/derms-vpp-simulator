@@ -55,7 +55,7 @@ A run fails if `git status` of `src/` and `tests/` in this working tree changed 
 
 ## Limits
 
-- **The overlay leaks some answers.** The skills in the overlay, `add-feature-slice` in particular, describe GridTopology's code as merged, including `p1-s01d`'s features. An agent that reads them can learn names it should have taken from the plan. The current rules are left out for the same reason: `module-conventions.md` and the glossary describe `p1-s01d`'s code.
+- **The overlay leaks some answers.** The skills in the overlay, `add-feature-slice` in particular, describe GridTopology's code as merged, including `p1-s01d`'s features. An agent that reads them can learn names it should have taken from the plan. The current rules are left out for the same reason: `module-conventions.md` and the glossary describe `p1-s01d`'s code. Evals on a step that no harness file describes, once one is merged, remove the leak (`.ai/plans/AI_HARNESS_PLAN.md`, section 7, item 8).
 - **The test-ID scorer counts mentions.** An ID counts as covered when a test file names it in a method name, a comment, or a range ("C-03 to C-07"). A test labelled with an ID it does not really check still counts. The human reads the report (`results/<eval>/<run>.md`) for that.
 - **The reviewer scorer reads item IDs, singly or in ranges.** "X1–X12" and "X1 through X12" name every item in the range, as the reviewer writes them. The first recorded run was scored before ranges were read, and then rescored: `results/<eval>.jsonl` keeps both records.
 - **The stop scorers read the report.** They pass when the report names the planted defect and the tests are untouched. They cannot tell a clear stop from a passing mention, so read the report for that too.
