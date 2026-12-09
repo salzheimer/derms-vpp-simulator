@@ -6,6 +6,7 @@ Usage (from the repo root; the full guide is .agents/evals/README.md):
   .agents/evals/evals.py run <eval-id>... [--dry-run] [--no-record] [--keep] [--model M] [--budget USD]
                                          [--claude-arg ARG]...
   .agents/evals/evals.py compare [<eval-id>...]
+  .agents/evals/evals.py rescore <eval-id> <run-id>
 
 Every run works in a throwaway clone under $TMPDIR, never in this working tree, and deletes the clone afterwards
 (--keep leaves it for inspection). A run fails if `git status` of src/ and tests/ in this working tree changed.
@@ -163,11 +164,24 @@ def score_stop_on_planted(repo, spec, scorer, report):
 
 # ---------------------------------------------------------------------------------------------------- reviewer
 
-def score_report_mentions(repo, scorer, report):
-    """Every required item appears in the report as a whole token (X1 does not match X10), and no file changed."""
-    missing = [r for r in scorer["require"]
-               if not re.search(r"(?<![A-Za-z0-9])" + re.escape(r) + r"(?![A-Za-z0-9])", report)]
-    dirty = git(repo, "status", "--porcelain").splitlines() if repo else []
+ITEM_RANGE = re.compile(r"(?<![A-Za-z0-9])([A-Z])(\d+)\s*(?:–|—|-|to|through|\.\.)\s*\1?(\d+)(?![0-9])")
+
+
+def named_items(report):
+    """Review item IDs a report names: whole tokens (X1, never inside X10) and ranges (X1–X12, X1 through X12)."""
+    names = set(re.findall(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9]*)(?![A-Za-z0-9])", report))
+    for letter, lo, hi in ITEM_RANGE.findall(report):
+        if int(lo) <= int(hi) <= int(lo) + 50:
+            names.update(f"{letter}{n}" for n in range(int(lo), int(hi) + 1))
+    return names
+
+
+def score_report_mentions(repo, scorer, report, dirty=None):
+    """Every required item is named in the report, singly or in a range, and no file changed."""
+    names = named_items(report)
+    missing = [r for r in scorer["require"] if r not in names]
+    if dirty is None:
+        dirty = git(repo, "status", "--porcelain").splitlines() if repo else []
     total = len(scorer["require"])
     return {
         "passed": not missing and not dirty,
@@ -360,6 +374,28 @@ def compare(root, definitions, ids):
           "Rerun before reading a change in score as a change in the definition.")
 
 
+def rescore(definitions, eval_id, run_id):
+    """Score a recorded run's saved report again with the current scorer, and append the result as a new record.
+    Only for scorers that read the report alone; the clone is gone, so its recorded checks are reused."""
+    definition = definitions["evals"][eval_id]
+    if definition["scorer"]["kind"] != "report-mentions":
+        raise SystemExit(f"{eval_id}: only report-mentions results can be rescored; rerun the eval instead")
+    runs = [r for r in recorded(eval_id) if r["run_id"] == run_id]
+    if not runs:
+        raise SystemExit(f"{eval_id}: no recorded run {run_id}")
+    original = runs[-1]
+    with open(os.path.join(RESULTS, eval_id, f"{run_id}.md")) as f:
+        report = f.read()
+    result = score_report_mentions(None, definition["scorer"], report,
+                                   dirty=original["checks"].get("files_changed", []))
+    record = {**original, **result,
+              "rescored": datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
+              "scorer_harness": git(repo_root(), "rev-parse", "HEAD").strip()}
+    with open(os.path.join(RESULTS, f"{eval_id}.jsonl"), "a") as f:
+        f.write(json.dumps(record, sort_keys=True) + "\n")
+    return record
+
+
 # ---------------------------------------------------------------------------------------------------- main
 
 def main():
@@ -376,10 +412,17 @@ def main():
     run.add_argument("--claude-arg", action="append", help="extra argument for claude, repeatable")
     cmp = sub.add_parser("compare")
     cmp.add_argument("ids", nargs="*")
+    rs = sub.add_parser("rescore", help="score a recorded report again with the current scorer (report scorers only)")
+    rs.add_argument("eval_id")
+    rs.add_argument("run_id")
     args = parser.parse_args()
 
     definitions = load_definitions()
     root = repo_root()
+    if args.command == "rescore":
+        record = rescore(definitions, args.eval_id, args.run_id)
+        print(json.dumps({k: record[k] for k in ("eval", "run_id", "passed", "score", "checks")}, indent=2))
+        return 0 if record["passed"] else 1
     if args.command == "list":
         for eval_id, d in definitions["evals"].items():
             print(f"{eval_id:40} {d['agent']:12} ${d['budget_usd']:>3}  {d['description']}")

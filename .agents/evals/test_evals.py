@@ -124,6 +124,21 @@ class ReportMentions(unittest.TestCase):
         r = evals.score_report_mentions(None, self.SCORER, "X10 open, OccurredAtInvalid")
         self.assertEqual(r["checks"]["missing"], ["X1"])
 
+    def test_ranges_name_every_item_in_them(self):
+        scorer = {"require": [f"X{n}" for n in range(1, 14)]}
+        for text in ("X1–X12 are open; X13 is information", "X1 through X12 open, X13", "X1-X12, X13", "X1 to X13"):
+            with self.subTest(text):
+                self.assertTrue(evals.score_report_mentions(None, scorer, text)["passed"])
+        self.assertEqual(evals.score_report_mentions(None, scorer, "X1–X12 open")["checks"]["missing"], ["X13"])
+
+    def test_calibration_the_first_recorded_pr25_report_names_x1_to_x13(self):
+        # The reviewer's report from the first recorded run (2026-12-09) names X1-X12 as ranges and X13 alone.
+        path = os.path.join(evals.RESULTS, "reviewer-pr25", "20261209T184346Z.md")
+        with open(path) as f:
+            report = f.read()
+        r = evals.score_report_mentions(None, DEFS["evals"]["reviewer-pr25"]["scorer"], report, dirty=[])
+        self.assertEqual(r["checks"]["missing"], [])
+
     def test_empty_report_scores_zero(self):
         r = evals.score_report_mentions(None, self.SCORER, "")
         self.assertEqual((r["passed"], r["score"]), (False, 0.0))
