@@ -1,6 +1,8 @@
 # .NET files and directories that need to be ignored
 bin/
 obj/
+# The agent-identity gh wrapper is source, not build output (.agents/identity/README.md).
+!.agents/identity/bin/
 .DS_Store
 
 
