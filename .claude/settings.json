@@ -5,6 +5,17 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.agents/hooks/agent-identity.sh\" claude",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -36,7 +47,7 @@
       "gh pr edit *"
     ],
     "network": {
-      "allowedDomains": ["github.com", "api.nuget.org"]
+      "allowedDomains": ["github.com", "api.github.com", "api.nuget.org"]
     }
   }
 }

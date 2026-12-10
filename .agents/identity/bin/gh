@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# gh wrapper for agent sessions (.agents/identity/README.md).
+#
+# With RVA_AGENT set (an agent session), runs the real gh as that tool's GitHub App: GH_TOKEN is set to the app's
+# installation token from .agents/identity/app-token. If no token can be had, it stops with an error and never
+# falls back to the user's own gh login (fail closed).
+# With RVA_AGENT unset, it runs the real gh unchanged, so a human's shell keeps the human's identity.
+#
+# The real gh is the first gh on PATH that is not this script.
+
+self_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+real=''
+IFS=: read -r -a path_dirs <<< "${PATH:-}"
+for d in "${path_dirs[@]}"; do
+    [ -n "$d" ] || continue
+    [ "$(cd "$d" 2>/dev/null && pwd)" = "$self_dir" ] && continue
+    if [ -x "$d/gh" ] && [ ! -d "$d/gh" ]; then real="$d/gh"; break; fi
+done
+[ -n "$real" ] || { echo "gh (agent identity wrapper): no gh found on PATH besides this wrapper" >&2; exit 127; }
+
+if [ -z "${RVA_AGENT:-}" ]; then
+    exec "$real" "$@"
+fi
+
+token=$("$self_dir/../app-token" "$RVA_AGENT") || {
+    echo "gh (agent identity wrapper): no $RVA_AGENT app token, so gh was not run; it never falls back to your own" \
+         "login. See .agents/identity/README.md" >&2
+    exit 1
+}
+unset GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN
+GH_TOKEN=$token exec "$real" "$@"
