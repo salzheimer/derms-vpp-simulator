@@ -37,6 +37,8 @@ To find the checks a change needs, run `.agents/skills/verify/scripts/select-che
 | Check selection | `.agents/skills/verify/scripts/select-checks.py` (`--dry-run`, `--worktree`, `--body-file <file>`, `--base <ref>`, `--head <ref>`) | python3, git; each selected check's own needs | Before a handoff or pull request: it picks and runs the checks above |
 | Check selection tests | `.agents/skills/verify/scripts/test-select-checks.sh` | bash, git, python3 | Any change to `select-checks.py` or its tests |
 | Eval scorers | `python3 .agents/evals/test_evals.py` | git, python3, full history | Any change to `.agents/evals/` |
+| Factory metrics | `python3 .agents/metrics/metrics.py` (`--step 'p1-s01*'`, `--as-of <date>`, `--ref <ref>`, `--json`) | git, python3, full history | Reporting lead time, the human-gate wait, spec corrections, and review-item age per step; not a check |
+| Factory metrics tests | `python3 .agents/metrics/test_metrics.py` | git, python3, full history | Any change to `.agents/metrics/` or `.agents/skills/run-step/scripts/preflight.py` |
 | Agent evals | `.agents/evals/evals.py run <eval-id>` (`list`, `compare`, `--dry-run`) | Claude Code, network, .NET SDK, Docker; costs money | After changing an agent definition: run its evals, then `compare` (`.agents/evals/README.md`). Never selected automatically |
 
 CI runs the same commands: `ci` (`.github/workflows/ci.yml`: .NET build and tests, images and health checks), `db-tests` (`run_tests.sh`), `test-guardrail`, and `harness` (`.github/workflows/harness.yml`: the harness checks below). CI never runs the agent evals themselves, only their scorer tests.

@@ -65,6 +65,16 @@ jobs:
       - name: Test the eval scorers
         run: python3 .agents/evals/test_evals.py
 
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the tests are calibrated on the merged p1-s01 steps
+      - name: Test the factory metrics
+        run: python3 .agents/metrics/test_metrics.py
+
   contracts:
     # Reads the pull request description, so it runs only for pull requests.
     if: github.event_name == 'pull_request'
