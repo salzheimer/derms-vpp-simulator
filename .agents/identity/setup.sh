@@ -8,7 +8,8 @@
 #      the helper it replaces in rva.fallbackHelper. Pushes from a human's shell still use that helper.
 #   3. Looks up the app's bot user and records it as the agent's commit author (rva.<agent>.authorName and
 #      rva.<agent>.authorEmail, local git config), which .agents/hooks/agent-identity.sh reads.
-#   4. Shows who gh is as the agent, and the lines that set up a session for tools without a SessionStart hook
+#   4. Shows who gh is as the agent, and how a session gets the identity: for Codex, the ~/.zshenv line that sources
+#      .agents/identity/shell-env.sh; for tools without a SessionStart hook, the variables to start them with
 #      (Claude Code gets them from .agents/hooks/agent-identity.sh).
 # Safe to run again.
 
@@ -53,6 +54,11 @@ login=$(RVA_AGENT=$agent PATH="$dir/bin:$PATH" gh api graphql -f query='{viewer{
     2>/dev/null || true)
 echo "   gh as $agent is: ${login:-unknown (gh failed; inside the Claude Code sandbox gh cannot verify TLS)}"
 echo
+if [ "$agent" = codex ]; then
+    echo "For Codex, add this line to ~/.zshenv and start a new Codex session:"
+    echo "   [ -r '$dir/shell-env.sh' ] && . '$dir/shell-env.sh'"
+    exit 0
+fi
 echo "For tools without a SessionStart hook, start them with:"
 echo "   RVA_AGENT=$agent PATH=\"$dir/bin:\$PATH\" \\"
 echo "   GIT_AUTHOR_NAME='$bot_login' GIT_AUTHOR_EMAIL='$bot_id+$bot_login@users.noreply.github.com' \\"

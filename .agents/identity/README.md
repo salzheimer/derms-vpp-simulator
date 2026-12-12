@@ -5,7 +5,7 @@ Agents push branches and open pull requests as a GitHub App, one per tool, never
 | Tool | GitHub App | Status |
 |---|---|---|
 | Claude Code | `rva-claude-bot` (author `rva-claude-bot[bot]`) | Set up: the SessionStart hook in `.claude/settings.json` |
-| Codex | — | Not set up |
+| Codex | `rva-codex-bot` (author `rva-codex-bot[bot]`) | Set up: `.agents/identity/shell-env.sh`, sourced from the human's `~/.zshenv` |
 | Copilot agent mode (local) | — | Not set up. The cloud Copilot coding agent has its own GitHub identity and needs no app |
 
 ## How it works
@@ -14,6 +14,7 @@ Agents push branches and open pull requests as a GitHub App, one per tool, never
 - `.agents/identity/bin/gh` is a `gh` wrapper. With `RVA_AGENT` set it runs the real `gh` with `GH_TOKEN` set to the app's token; with it unset it runs the real `gh` unchanged. If there is no token it stops with an error: it never falls back to the human's login.
 - `.agents/identity/git-credential-rva` is the repo's git credential helper. With `RVA_AGENT` set it answers for `https://github.com` with the app's token (or `quit=1` when there is none) and never stores the token in the keychain. Otherwise it passes the request to the helper it replaced (`git config rva.fallbackHelper`).
 - `.agents/hooks/agent-identity.sh` is a SessionStart hook. In a Claude Code session on a machine with the config, it sets `RVA_AGENT=claude`, puts `.agents/identity/bin` first on `PATH`, and sets the app's bot as commit author and committer (`GIT_AUTHOR_*`, `GIT_COMMITTER_*`) for the session's shell commands. Elsewhere it does nothing. It takes effect in sessions started after it is registered.
+- `.agents/identity/shell-env.sh` does the same for Codex, which has no session-start environment: its SessionStart hook output is model context only, and `shell_environment_policy.set` in `config.toml` takes literal values. The human sources it from `~/.zshenv`, which zsh reads for every shell, including each command Codex runs, sandboxed or escalated. When `CODEX_THREAD_ID` is set (Codex sets it in every command), `~/.config/rva-agent/codex.env` exists, and the working directory is inside this clone, it evals `agent-identity.sh --print codex`: the hook's own export lines. Otherwise it changes nothing and prints nothing, so the human's terminal and Claude Code sessions are unchanged. Nothing goes in `.codex/config.toml`, which every clone reads.
 - `.githooks/commit-msg` adds the human (`git config user.name` and `user.email`) as a `Co-Authored-By` trailer when `RVA_AGENT` is set and the author is not the human.
 
 ## Commit authors
@@ -33,7 +34,7 @@ A commit's author is whoever wrote the change. A human's own commits keep the hu
    ```
 
 4. Run `.agents/identity/setup.sh <agent>` once per clone. It checks the token, registers the credential helper, records the app's bot as the agent's commit author, and shows the app `gh` reaches. `git config core.hooksPath .githooks` must be set too, for the co-author trailer.
-5. Start the tool's sessions with `RVA_AGENT=<agent>` and `.agents/identity/bin` first on `PATH` (Claude Code: the SessionStart hook does it). In a session, `gh api graphql -f query='{viewer{login}}'` prints the app's bot login.
+5. Start the tool's sessions with `RVA_AGENT=<agent>` and `.agents/identity/bin` first on `PATH`. Claude Code: the SessionStart hook does it. Codex: add `[ -r <clone>/.agents/identity/shell-env.sh ] && . <clone>/.agents/identity/shell-env.sh` to `~/.zshenv`, with the clone's absolute path, and start a new Codex session. In a session, `gh api graphql -f query='{viewer{login}}'` prints the app's bot login.
 
 ## Limits
 
