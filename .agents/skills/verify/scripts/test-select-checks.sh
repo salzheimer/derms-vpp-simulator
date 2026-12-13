@@ -95,6 +95,9 @@ expect "sidecar" "$r" $D -- "Sidecar image=**selected" "Sidecar tests and lint=*
 r=$(repo hooks); change "$r" hooks .agents/hooks/guard-git.py
 expect "hooks" "$r" $D -- "Agent hooks=**selected" "run-step scripts=absent"
 
+r=$(repo identity); change "$r" identity .agents/identity/shell-env.sh
+expect "identity" "$r" $D -- "Agent hooks=**selected" ".NET build=absent"
+
 r=$(repo evals); change "$r" evals .agents/evals/evals.json
 expect "evals" "$r" $D -- "Eval scorers=**selected" "Agent hooks=absent" ".NET build=absent"
 

@@ -38,6 +38,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test the agent hooks
         run: .agents/hooks/tests/test-guard-git.sh
+      - name: Install zsh  # ~/.zshenv sources shell-env.sh, so test it in zsh as well as bash
+        run: sudo apt-get install -y --no-install-recommends zsh
+      - name: Test the agent identity environment
+        run: .agents/hooks/tests/test-agent-identity.sh
 
   run-step:
     runs-on: ubuntu-latest
