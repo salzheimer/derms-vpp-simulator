@@ -30,7 +30,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 
 ## Finding the next piece of work
 
-`.ai/plans/MASTER_PLAN.md` (phases) → the phase plan (`PHASE_1_PLAN.md`, steps) → the step plan, such as `P1_S01_GRID_TOPOLOGY_PLAN.md`, whose Parts table holds each part's canonical status, dependencies, and acceptance criteria. Work on the AI harness itself is in `.ai/plans/AI_HARNESS_PLAN.md`. A part starts only when a human approves it (`.ai/rules/agent-workflow.md`).
+`.ai/plans/MASTER_PLAN.md` (phases) → the phase plan (`PHASE_1_PLAN.md`, steps) → the step plan, such as `P1_S01_GRID_TOPOLOGY_PLAN.md`, whose Parts table holds each part's canonical status, dependencies, and acceptance criteria. Work on the AI harness and the software factory is in `.ai/plans/SOFTWARE_FACTORY_PLAN.md`; `.ai/plans/AI_HARNESS_PLAN.md` records the general harness built before it. A part starts only when a human approves it (`.ai/rules/agent-workflow.md`).
 
 ## Where to look next
 
@@ -44,7 +44,7 @@ Full detail: `.ai/rules/csharp-monolith.md` and `.ai/rules/python-sidecar.md`.
 - `.ai/rules/testing.md` — test frameworks (xUnit v3 on Microsoft.Testing.Platform, pgTAP, pytest), approved test packages, where test projects live; read before adding or changing any test project.
 - `.ai/rules/domain-glossary.md` — domain terms (DER, `Asset`, `GridNode` hierarchy, grid state, constraint path, etc.) and the terms and IDs used in step plans and test names (S/EF/UF, U1–U5, fixtures A–D).
 - `.ai/rules/security.md` — what applies now (secrets, no internals in responses, actor and reason on every write, AI output as untrusted input, substation-level dispatch) and what is planned, by phase (JWT, OIDC RBAC, the Audit module, Zero Trust).
-- `.ai/plans/MASTER_PLAN.md` — roadmap and phases; `.ai/plans/AI_HARNESS_PLAN.md` — hardening the AI harness.
+- `.ai/plans/MASTER_PLAN.md` — roadmap and phases; `.ai/plans/SOFTWARE_FACTORY_PLAN.md` — hardening the project harness and running the factory (planning loop, observations); `.ai/plans/AI_HARNESS_PLAN.md` — the general harness it follows.
 - `docs/architecture/` — diagrams of the target design (project structure, module dependencies, runtime, module contracts, data model, model validation scenarios). Rules win when they disagree; a change that affects a diagram updates it in the same pull request.
 
 ## Ground rules
