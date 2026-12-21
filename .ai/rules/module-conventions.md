@@ -17,7 +17,7 @@ Failures come in two kinds, written **EF** and **UF** in plans and test catalogu
   | Rule | 422 | a domain invariant broken by a reference in the request |
 
 * **The mapping is module-local**, because a module cannot reference `Rva.Host`: `src/Rva.Backend/Modules/Rva.Modules.GridTopology/Http/ResultHttpMapping.cs`. An exception to the table is named in the mapping with its reason.
-* **Pending (X4):** GridTopology maps one Rule error, `GridTopology.ConstraintPathIncomplete` (corrupt stored topology), to 500 instead of 422. Whether that stays, or a new `ErrorKind` for data-integrity faults replaces it, is undecided.
+* **One exception (GridTopology, X4):** `GridTopology.ConstraintPathIncomplete` is a Rule error for contract callers, but an endpoint answers 500, not 422, because it means corrupt stored topology and is never the client's fault. A new `ErrorKind` for data-integrity faults is added only when a second module needs one.
 
 ## 2. Error codes
 
@@ -30,7 +30,7 @@ Failures come in two kinds, written **EF** and **UF** in plans and test catalogu
 * **Every error response is RFC 9457 `application/problem+json`** with the error's `code` and a `traceId`. A module's endpoints return `error.ToProblem()` (`Http/ResultHttpMapping.cs`); the host adds the `traceId`, turns unhandled exceptions into 500, and transient database faults (unreachable, dropped connection, timeout) into 503: `src/Rva.Backend/Rva.Host/Errors/ProblemDetailsRegistration.cs`.
 * **No response leaks internals:** no exception text, SQL, SQLSTATE, constraint name, stack trace, or connection string, in any environment but Development. A readiness or health description follows the same rule (section 8).
 * **Logging:** an expected failure logs at Warning or below; an unexpected one is logged once at Error, with the exception; a caller's cancellation logs at Information.
-* **Pending (X12):** GridTopology's test helper narrows its leak scan so that `GridTopology.` error codes do not match the schema name `topology.`. Whether that narrowing is accepted is undecided.
+* **A test's leak scan removes the module's own error-code prefix first** (`GridTopology.`), so an error code does not match its schema name (`topology.`); schema-qualified names such as `topology.assets` are still caught (X12).
 
 ## 4. Writes: `UnitOfWork` and the change context
 
@@ -44,14 +44,14 @@ Failures come in two kinds, written **EF** and **UF** in plans and test catalogu
 * **Read the time from an injected `TimeProvider`, never from `DateTime.UtcNow` or `DateTimeOffset.Now`**, so tests can set it. The module registers `TimeProvider.System` with `TryAddSingleton`, so a test host's replacement wins: `GridTopologyModule.cs`.
 * **The database clock stamps stored times** (`clock_timestamp()`, `csharp-monolith.md` section 9). When a time a caller sends may have come from the database clock, compare it with the database clock before refusing it.
 * **Times from callers are ISO 8601 with a UTC offset**; a time without one is rejected, not guessed. Example: `Features/Reads/AsOf.cs`.
-* **Pending (X5):** GridTopology checks an `asOf` that is ahead of the app clock again against the database clock before it refuses it, at the cost of one round trip. Whether that second check stays is undecided.
+* **A time ahead of the app clock is checked again against the database clock before it is refused**, in contract handlers as well as endpoints. The extra round trip happens only in that case (X5).
 
 ## 6. Reads: as-of and current
 
 * **Every read of versioned data takes an optional `asOf`** (null = current; a future time is Validation). As-of reads go through the `<table>_as_of(timestamptz)` functions, never the history tables directly: `Persistence/AsOfReads.cs`, with the argument's parsing and checks in `Features/Reads/AsOf.cs`.
 * Reads are `AsNoTracking` and never go through `UnitOfWork`.
-* **Pending (X6):** GridTopology runs a current read (`asOf` null) that takes several statements in one REPEATABLE READ transaction, so a commit between them cannot mix versions (`AsOfReads.cs`). Whether that is the rule for every module, including `p1-s01g`'s snapshot, is undecided.
-* **Pending (X7):** a paged read's cursor pins the topology version (`Features/GetAssetsBySubstation/AssetPageCursor.cs`); whether to keep the pinned version is undecided.
+* **A current read (`asOf` null) that takes several statements runs them in one REPEATABLE READ transaction**, so a commit between them cannot mix versions (`AsOfReads.cs`; X6). `p1-s01g`'s snapshot follows the same rule.
+* **A paged read's cursor pins the version it read**, to the database clock on the first page when no `asOf` is given, so a listing taken while data changes is complete and has no duplicates (`Features/GetAssetsBySubstation/AssetPageCursor.cs`; X7).
 
 ## 7. Options
 
