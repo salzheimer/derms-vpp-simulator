@@ -188,8 +188,8 @@ Tracked in their owning plans (as issues after `sf-12`); `sf-01` adds the links.
 | Item | Why the factory needs it | Owner | Source |
 |---|---|---|---|
 | Decisions on X1–X13 and Y1–Y6 | The decision gate blocks `p1-s01e` and `p1-s01g` | `P1_S01_GRID_TOPOLOGY_PLAN.md` | `AI_HARNESS_PLAN.md` §7.1; `sf-03` prepares them |
-| Contract surface snapshot test | Sees signatures, which `contracts` and `test-spec` cannot (Z12, R2) | `PHASE_1_PLAN.md`, before `p1-s01e` | §7.2 |
-| Append-only `_history` tables | The only audit record of topology changes until the Audit module | GridTopology, before or with `p1-s01e` | §7.6 |
+| Contract surface snapshot test | Sees signatures, which `contracts` and `test-spec` cannot (Z12, R2) | `P1_S01_GRID_TOPOLOGY_PLAN.md`, `p1-s01h` (W2) | §7.2 |
+| Append-only `_history` tables | The only audit record of topology changes until the Audit module | `P1_S01_GRID_TOPOLOGY_PLAN.md`, `p1-s01i` (W2) | §7.6 |
 | Sidecar test tooling and Consultant tests | `select-checks.py` reports pytest and ruff as not available | Before Phase 2 sidecar work | §7.4, §7.7 |
 | Grid-safety invariants as tests | The panel can raise them; only product tests enforce them | The Phase 2 dispatch step | F4 |
 
