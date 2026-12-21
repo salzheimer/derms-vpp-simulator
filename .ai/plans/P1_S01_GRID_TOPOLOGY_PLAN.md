@@ -186,9 +186,11 @@ Each part is one branch (`step/p1-s01x-<slug>`) and one PR. Every part's accepta
 | `p1-s01b` | Catalog and seed: `seed/catalog.sql`, `seed/dev_topology.sql`, `seed.sh`; `ResolveTechnologyType`, `GetProtocolMappings`. The dev topology has at least 2 substations, several feeders, and 500+ assets (the RVA target fleet) at all four connection levels, with one microgrid and one overloaded transformer, so substation-level balance can be exercised | s01a | Done (PR #19) | B-01..B-21 pass. A second run of the seed adds no rows and no history. Docs: `verify.md` (`seed.sh`). |
 | `p1-s01c` | Reads: hierarchy and asset domain (read side), as-of reads, `GetAsset` (contract and endpoint), `GetAssetsBySubstation` (paged), `GetSubstationTree` (size-limited, with locations), `GetConstraintPath` with the effective export and import limits, `ResolveNode` | s01a, s01b (C-15 uses the dev seed) | Done (PR #25) | C-01..C-34 pass, including parity with `pg_temp.asset_paths` on fixtures A–D. An incomplete path returns `GridTopology.ConstraintPathIncomplete` (U5). Docs: `module-contracts.md` (final contract). |
 | `p1-s01d` | Grid state: `RecordGridStateEvent` (endpoint), `GetGridState` (contract), `EffectiveGridState` derivation and registry eligibility | s01c | Done (PR #27) | D-01..D-22 pass, including parity with `pg_temp.asset_grid_states` and `pg_temp.dispatch_eligible`. |
-| `p1-s01e` | Asset writes: `RegisterAsset`, `ChangeAssetLifecycle` (install, commission, decommission), `ChangeParticipation`, with the Step 1 invariants and D7–D9; the event records in Contracts (D19) and `OutboxWriter`; each change writes its event to `outbox_messages` in the same transaction | s01c | Not started | E-01..E-36 pass. Every committed asset version has its outbox row (U1). |
+| `p1-s01e` | Asset writes: `RegisterAsset`, `ChangeAssetLifecycle` (install, commission, decommission), `ChangeParticipation`, with the Step 1 invariants and D7–D9; the event records in Contracts (D19) and `OutboxWriter`; each change writes its event to `outbox_messages` in the same transaction | s01c, s01h, s01i | Not started | E-01..E-36 pass. Every committed asset version has its outbox row (U1). |
 | `p1-s01f` | Outbox relay: `OutboxRelay` (`FOR UPDATE SKIP LOCKED`, ordered by `occurred_at`, backoff, parking, retention per D13), event deserialization by versioned type | s01e | Not started | F-01..F-25 pass. An exception in the relay never stops the host (U4). |
 | `p1-s01g` | `GetTopologySnapshot` (contract and streaming endpoint for `Rva.Simulator`) with D15 detail levels, effective grid states, and locations | s01c, s01d | Not started | G-01..G-21 pass. Snapshots at a pinned `asOf` are byte-identical across calls. Docs: the "Domain (pending)" cells in `model-validation-scenarios.md` point at the tests in section 7. |
+| `p1-s01h` | Contract surface snapshot (`AI_HARNESS_PLAN.md` section 7, item 2; `SOFTWARE_FACTORY_PLAN.md`, W2). A test in `tests/Rva.ArchitectureTests` reads every `Rva.Modules.*.Contracts` assembly by reflection and writes its public surface as sorted text: each public type, each public member with its full signature (generic arguments, nullability, default values), each public constant with its value, and the error codes (constants whose value is `<Module>.<Code>`) as their own list. It compares the text with one approved file per assembly under `tests/Rva.ArchitectureTests/Approved/`, using xUnit `Assert` (no new package), and on a difference fails with the added and removed lines. Because the approved files are under `tests/`, the `test-spec` check stops an implementer from changing them after the spec commit; the test author updates them for the surface a step adds. Q1–Q3 are decided before it starts | — | Not started | H-01..H-06 pass. The approved files match the merged contracts of GridTopology, Simulation, and Telemetry. In a throwaway worktree, adding a public member to `IGridTopologyQueries` fails H-01 naming that member (not committed). Docs: `agent-workflow.md` ("Review items": the approved files are the record of a module's contract surface). |
+| `p1-s01i` | Append-only history tables (`AI_HARNESS_PLAN.md` section 7, item 6; Z48; R7; `SOFTWARE_FACTORY_PLAN.md`, W2), through the `schema-change` skill. `topology.enable_versioning` also creates `trg_<table>_history_append_only` (`BEFORE UPDATE OR DELETE`, `topology.reject_change()`) on the history table, so a table versioned later gets it too, and `topology.check_versioning` fails initialization when a history table lacks it. The two FI-6 tests in `ConstraintPathTests` that delete a history row inject the fault as decided in Q4. Q4 and Q5 are decided before it starts | — | Not started | I-01..I-06 pass. C-30 and `A_missing_microgrid_in_the_as_of_view_is_an_incomplete_path` still pass. Docs: `data-model.md`; `security.md` ("Change records are append-only": the history tables have the trigger, and removing or weakening it is never allowed). |
 
 ### Departures in `p1-s01c`, for review
 
@@ -222,6 +224,18 @@ Points the plan and the reviewed tests leave open, settled as below in `p1-s01d`
 | Y4 | Unknown or missing node level, blank node code, blank `assetCode` | 400 `GridStateTargetInvalid` | Request shape is Validation (section 4); a target that is well formed but does not exist stays 422 (D-11) | `open` |
 | Y5 | Missing or malformed `occurredAt` (no error code was defined) | 400 with a new code, `GridTopology.OccurredAtInvalid`; the same ISO 8601 with UTC offset rule as `asOf` | Callers match on codes, so neither `AsOfInvalid` nor `OccurredInFuture` fits. This adds a public error code the tests-first review did not cover | `open` |
 | Y6 | Current read of grid state | Events known by the database clock (`latest_grid_states(clock_timestamp())`), in the same REPEATABLE READ transaction as the path | One version of path and events; the database clock stamps `recorded_at` | `open` |
+
+### Questions for `p1-s01h` and `p1-s01i`, before they start
+
+`p1-s01e` depends on both parts, so the decision gate holds it until these are decided.
+
+| # | Part | Question | Options | Recommendation | Decision |
+|---|---|---|---|---|---|
+| Q1 | `p1-s01h` | Are lookup values in `.Contracts` (`GridNodeLevels`, `AssetMakeups`, grid states) contract surface? (Z6) | (a) Yes: every public constant is listed with its value, so a changed value shows in the diff. (b) No: list error codes only | (a): callers match on these values as they do on error codes, and listing them costs nothing | `open` |
+| Q2 | `p1-s01h` | Do HTTP routes get the same review as `.Contracts`? (Z8) | (a) The snapshot also lists each module's mapped routes (method and template), which means starting the host in the architecture tests. (b) Routes stay in the `contracts` check's summary and the reviewer's list; the snapshot stays reflection-only | (b) for now: the snapshot stays fast and needs no host (the startup race of `ai-07a`), and a planned route is already stubbed and tested by the test author. Revisit when routes gain authorization policies (Phase 2) | `open` |
+| Q3 | `p1-s01h` | Must `.Contracts` file names be unique across modules? (Z7) | (a) H-06 fails on a duplicate file name across `.Contracts` projects. (b) The `contracts` check matches files by repo path instead (a factory change) | (a): one test here, and the check stays simple | `open` |
+| Q4 | `p1-s01i` | How do the two FI-6 tests delete a history row once the trigger rejects it? | (a) The test runs `ALTER TABLE topology.<t>_history DISABLE TRIGGER trg_<t>_history_append_only` before the delete, in its per-test database, which is discarded afterwards. (b) `SET session_replication_role = replica` on the test's connection. (c) Corrupt something else that gives the same incomplete path | (a): it names the one trigger it bypasses and affects nothing beyond that throwaway database; (b) silences every trigger on the connection | `open` |
+| Q5 | `p1-s01i` | Is `TRUNCATE` rejected too? A row trigger does not fire on it, and the event tables and `grid_nodes` do not reject it today | (a) A `BEFORE TRUNCATE` statement trigger on the history tables, the two event tables, and `grid_nodes`, so every append-only table behaves the same. (b) History tables only. (c) Neither | (a): the same guard on every append-only table, in one place | `open` |
 
 ## 6. Test catalogue
 
@@ -406,6 +420,30 @@ Every EF row also asserts that nothing was written: no asset, component, history
 | G-20 | Client disconnects mid-stream | UF | E | Query stopped, connection released, no Error log |
 | G-21 | Database fails mid-stream | UF | E | FI-2: the response ends without its closing completeness marker, so the client can detect truncation; logged at Error |
 
+### p1-s01h — Contract surface snapshot
+
+| ID | Case | Kind | Layer | Expected |
+|---|---|---|---|---|
+| H-01 | Each `.Contracts` assembly against its approved file | S | A | The text matches. Every `Rva.Modules.*.Contracts` assembly in the solution has an approved file, and an approved file with no assembly fails |
+| H-02 | Writer: types and members | S | U | On a small set of types in the test project: public types and members listed with full signatures (generic arguments, nullability, default values), sorted; non-public members absent |
+| H-03 | Writer: constants and error codes | S | U | Public constants listed with their values (per Q1); a constant whose value is `<Module>.<Code>` also appears in the error-code list, and no other does |
+| H-04 | Writer output is stable | S | U | Two runs over the same assembly give byte-identical text, independent of reflection order |
+| H-05 | A difference is reported | EF | U | Given an approved and an actual text, the failure message lists only the added and removed lines |
+| H-06 | `.Contracts` file names (per Q3) | S | A | No file name appears in more than one `.Contracts` project |
+
+### p1-s01i — Append-only history tables
+
+Layer **P**: pgTAP, in `infrastructure/postgres/tests/pgtap/`.
+
+| ID | Case | Kind | Layer | Expected |
+|---|---|---|---|---|
+| I-01 | `UPDATE` on a history row | EF | P | For every `topology.*_history` table: raises `topology.<t>_history is append-only`; the row is unchanged |
+| I-02 | `DELETE` on a history row | EF | P | As I-01, for `DELETE` |
+| I-03 | Versioning still archives | S | P | An `UPDATE` and a `DELETE` on a versioned main table each add one history row |
+| I-04 | Self-check finds a missing trigger | EF | P | With one history table's trigger dropped, `topology.check_versioning` raises, naming the table |
+| I-05 | A table versioned later is covered | S | P | `topology.enable_versioning` on a new test table creates its history table with the trigger; I-01 holds for it |
+| I-06 | `TRUNCATE` (per Q5) | EF | P | `TRUNCATE` on the tables Q5 names raises the append-only error |
+
 ### Cross-cutting
 
 | ID | Case | Kind | Layer | Expected |
@@ -443,7 +481,7 @@ Simulation owns these. The GridTopology contract tests support them, but they st
 | **R4** The .NET integration tests depend on the pgTAP test image and psql to load fixtures. | Intended: one source of fixtures for both suites. | — |
 | **R5** No migration tool. EF maps onto an init script that cannot upgrade a live database (D6), and `PHASE_1_PLAN.md` requires a tool before the first change to a deployed schema. | — | No phase schedules it. It is needed before the Phase 4 cloud and IaC work at the latest. |
 | **R6** Constraint path latency. Dispatch must read limits fresh through the contract, one asset at a time. | C-34 measures it. | A batch `GetConstraintPaths(assetIds, asOf)` before dispatch is built. |
-| **R7** Audit scope. Lifecycle and participation changes decide what dispatch may command, and the history tables are their only record. | History tables with actor and reason. | Phase 4 must decide whether topology changes also go through `IAuditProvider`. |
+| **R7** Audit scope. Lifecycle and participation changes decide what dispatch may command, and the history tables are their only record. | History tables with actor and reason; append-only triggers on them (`p1-s01i`). | Phase 4 must decide whether topology changes also go through `IAuditProvider`. |
 
 ## 9. Verification
 
