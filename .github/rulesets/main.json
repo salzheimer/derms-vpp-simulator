@@ -35,7 +35,16 @@
           { "context": "references", "integration_id": 15368 },
           { "context": "contracts", "integration_id": 15368 },
           { "context": "test-spec", "integration_id": 15368 },
-          { "context": "hooks", "integration_id": 15368 }
+          { "context": "hooks", "integration_id": 15368 },
+          { "context": "run-step", "integration_id": 15368 },
+          { "context": "select-checks", "integration_id": 15368 },
+          { "context": "evals", "integration_id": 15368 },
+          { "context": "metrics", "integration_id": 15368 },
+          { "context": "build-test", "integration_id": 15368 },
+          { "context": "image (backend)", "integration_id": 15368 },
+          { "context": "image (simulator)", "integration_id": 15368 },
+          { "context": "image (intelligence)", "integration_id": 15368 },
+          { "context": "db-tests", "integration_id": 15368 }
         ]
       }
     }
