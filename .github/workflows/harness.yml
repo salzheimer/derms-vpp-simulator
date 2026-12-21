@@ -50,6 +50,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test the run-step scripts
         run: .agents/skills/run-step/scripts/test-run-step.sh
+      # decision-brief reads the plans through preflight.py, so its tests share this required job.
+      - name: Test the decision-brief scripts
+        run: .agents/skills/decision-brief/scripts/test-open-items.sh
 
   select-checks:
     runs-on: ubuntu-latest
