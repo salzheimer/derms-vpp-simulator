@@ -1,19 +1,14 @@
 # Database tests: builds rva_core and rva_telemetry from their init scripts, runs the DDL lint on both, and runs the
 # pgTAP suite against rva_core. Same script as local runs (.agents/skills/verify/SKILL.md).
+# No paths filter, for the same reason as test-guardrail.yml: a required check that is filtered out never reports
+# (SOFTWARE_FACTORY_PLAN.md, sf-02).
 name: db-tests
 
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - "infrastructure/postgres/**"
-      - "docs/architecture/model-validation-scenarios.md"
-      - ".github/workflows/db-tests.yml"
   push:
     branches: [main]
-    paths:
-      - "infrastructure/postgres/**"
-      - ".github/workflows/db-tests.yml"
 
 permissions:
   contents: read

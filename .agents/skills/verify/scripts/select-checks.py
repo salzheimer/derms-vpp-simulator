@@ -93,7 +93,7 @@ CHECKS = [
     Check("db-tests", "Schema lint and pgTAP", "infrastructure/postgres/tests/run_tests.sh",
           lambda p: is_postgres(p) or p in ("docs/architecture/model-validation-scenarios.md",
                                             ".github/workflows/db-tests.yml"),
-          "infrastructure/postgres/, model-validation-scenarios.md, db-tests.yml (the db-tests path filter)",
+          "infrastructure/postgres/, model-validation-scenarios.md, db-tests.yml",
           needs=("docker",), timeout=900),
     Check("image-backend", "Backend image", "docker build -f src/Rva.Backend/Rva.Host/Dockerfile -t rva-backend .",
           lambda p: under(p, "src/Rva.Backend/") or p in ("global.json", "Directory.Packages.props",
@@ -288,8 +288,8 @@ def main(argv):
               "review them by hand:\n")
         for p in uncovered:
             print(f"* `{p}`")
-    print("\nCI still runs `ci`, `harness`, and `test-guardrail` on every pull request; `db-tests` runs on its "
-          "path filter. Not selected here means not needed locally, not skipped in CI.")
+    print("\nCI still runs `ci`, `harness`, `test-guardrail`, and `db-tests` on every pull request. "
+          "Not selected here means not needed locally, not skipped in CI.")
 
     if a.dry_run:
         return 0
