@@ -120,6 +120,11 @@ CHECKS = [
     Check("run-step", "run-step scripts", ".agents/skills/run-step/scripts/test-run-step.sh",
           lambda p: under(p, ".agents/skills/run-step/") or p == HARNESS_WF,
           ".agents/skills/run-step/, harness.yml", needs=("bash", "git", "python3"), timeout=120),
+    Check("decision-brief", "decision-brief scripts", ".agents/skills/decision-brief/scripts/test-open-items.sh",
+          lambda p: under(p, ".agents/skills/decision-brief/")
+          or p in (".agents/skills/run-step/scripts/preflight.py", HARNESS_WF),
+          ".agents/skills/decision-brief/, preflight.py (its table parsing), harness.yml", needs=("bash", "python3"),
+          timeout=120),
     Check("evals", "Eval scorers", "python3 .agents/evals/test_evals.py",
           lambda p: under(p, ".agents/evals/") or p == HARNESS_WF,
           ".agents/evals/, harness.yml", needs=("git", "python3"), timeout=300),

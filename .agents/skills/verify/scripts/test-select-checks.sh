@@ -101,6 +101,12 @@ expect "identity" "$r" $D -- "Agent hooks=**selected" ".NET build=absent"
 r=$(repo evals); change "$r" evals .agents/evals/evals.json
 expect "evals" "$r" $D -- "Eval scorers=**selected" "Agent hooks=absent" ".NET build=absent"
 
+r=$(repo brief); change "$r" brief .agents/skills/decision-brief/scripts/open-items.py
+expect "decision-brief" "$r" $D -- "decision-brief scripts=**selected" "run-step scripts=absent" ".NET build=absent"
+
+r=$(repo preflight); change "$r" preflight .agents/skills/run-step/scripts/preflight.py
+expect "preflight selects its readers" "$r" $D -- "run-step scripts=**selected" "decision-brief scripts=**selected" "Factory metrics=**selected"
+
 r=$(repo metrics); change "$r" metrics .agents/metrics/metrics.py
 expect "metrics" "$r" $D -- "Factory metrics=**selected" "Eval scorers=absent" ".NET build=absent"
 

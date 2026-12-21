@@ -34,6 +34,7 @@ To find the checks a change needs, run `.agents/skills/verify/scripts/select-che
 | Test spec | `.agents/skills/verify/scripts/check-test-spec.sh` (optional `--base <ref>`, `--head <ref>`) | bash, git | Before opening the pull request for a step with a test spec |
 | Agent hooks | `.agents/hooks/tests/test-guard-git.sh` and `.agents/hooks/tests/test-agent-identity.sh` | bash, git, python3; zsh for the identity test's zsh cases | Any change to `.agents/hooks/`, `.agents/identity/`, or a hook adapter |
 | run-step scripts | `.agents/skills/run-step/scripts/test-run-step.sh` | bash, git, python3 | Any change to `.agents/skills/run-step/` |
+| decision-brief scripts | `.agents/skills/decision-brief/scripts/test-open-items.sh` | bash, python3 | Any change to `.agents/skills/decision-brief/` or `.agents/skills/run-step/scripts/preflight.py` |
 | Check selection | `.agents/skills/verify/scripts/select-checks.py` (`--dry-run`, `--worktree`, `--body-file <file>`, `--base <ref>`, `--head <ref>`) | python3, git; each selected check's own needs | Before a handoff or pull request: it picks and runs the checks above |
 | Check selection tests | `.agents/skills/verify/scripts/test-select-checks.sh` | bash, git, python3 | Any change to `select-checks.py` or its tests |
 | Eval scorers | `python3 .agents/evals/test_evals.py` | git, python3, full history | Any change to `.agents/evals/` |

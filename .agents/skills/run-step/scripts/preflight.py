@@ -121,8 +121,10 @@ def find_parts(plans_dir):
     return parts
 
 
-def review_items(plans_dir):
-    """Yield (path, item_id, part_ids, decision or None) for every review-item table row."""
+def review_rows(plans_dir):
+    """Yield (path, heading, row, item_id, part_ids, decision or None) for every review-item table row.
+
+    Shared with decision-brief's open-items.py, which needs the whole row."""
     for name in sorted(os.listdir(plans_dir)):
         if not name.endswith(".md"):
             continue
@@ -141,8 +143,18 @@ def review_items(plans_dir):
                     owners = STEP_ID.findall(strip_ticks(row["Part"]))
                 else:
                     owners = STEP_ID.findall(strip_ticks(heading))
-                decision = row.get("Decision")
-                yield path, item, owners, decision
+                yield path, heading, row, item, owners, row.get("Decision")
+
+
+def review_items(plans_dir):
+    """Yield (path, item_id, part_ids, decision or None) for every review-item table row."""
+    for path, _, _, item, owners, decision in review_rows(plans_dir):
+        yield path, item, owners, decision
+
+
+def decided(decision):
+    """keep, change, information, or open marked non-blocking; no Decision column counts as undecided."""
+    return decision is not None and bool(DECIDED.match(strip_ticks(decision)))
 
 
 def canonical(rows):
@@ -194,7 +206,7 @@ def main(argv):
         report(dep_status.startswith("Done"), f"dependency {dep}: \"{dep_status}\"")
 
     blocking = [(p, i, d) for p, i, owners, d in review_items(plans_dir)
-                if any(o in deps for o in owners) and not (d is not None and DECIDED.match(strip_ticks(d)))]
+                if any(o in deps for o in owners) and not decided(d)]
     if blocking:
         for p, item, d in blocking:
             shown = "no Decision column" if d is None else f"Decision \"{strip_ticks(d)[:60]}\""
