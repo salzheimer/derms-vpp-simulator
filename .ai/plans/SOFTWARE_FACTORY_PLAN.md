@@ -1,6 +1,6 @@
 # Plan sf: Harden the project harness and start the software factory
 
-**Status:** every planning question decided (S. A., 2026-12-20, section 2); awaiting the human's approval of the plan · **Follows:** `AI_HARNESS_PLAN.md` (the general harness; `ai-24` finishes there) · **Runs alongside:** project work in `PHASE_1_PLAN.md` · **Last plan file:** once `sf-12` lands, this plan's open parts move to GitHub Issues and this file is frozen as history (F11)
+**Status:** approved (S. A., 2026-12-20: PR #73 merged, and confirmed when starting `sf-01`); every planning question decided (S. A., 2026-12-20, section 2) · **Follows:** `AI_HARNESS_PLAN.md` (the general harness; `ai-24` finishes there) · **Runs alongside:** project work in `PHASE_1_PLAN.md` · **Last plan file:** once `sf-12` lands, this plan's open parts move to GitHub Issues and this file is frozen as history (F11)
 
 ## 1. Goal and scope
 
@@ -150,6 +150,15 @@ Each part is one branch and one PR. In every part the acceptance criteria also i
 | `sf-21` | **Architecture docs drift.** A warning-only check comparing `docs/architecture/module-contracts.md` with the `.Contracts` projects. | `sf-01` | Not started | It lists today's differences, if any, and reports a planted one. |
 
 **Deferred:** a read-only Postgres and Timescale MCP server for agents, after Phase 3 telemetry exists (`AI_HARNESS_PLAN.md` section 7, item 5); release, deploy, and operate stages, once there is an environment (Phase 4).
+
+### Review items
+
+Raised by the parts above, for a human's decision (`agent-workflow.md`, "Review items"; the decision gate applies).
+
+| # | Part | Item | Proposed | Why | Decision |
+|---|---|---|---|---|---|
+| W1 | `sf-01` | `preflight.py` reads only step IDs from a "Depends on" cell, so the milestone in `sf-09`'s and `sf-18`'s (`M1`) is dropped: `preflight.py sf-09` checks `sf-01` alone | Leave it to `sf-10`, which rewrites the dependency check for Issues; until then, `run-step` for `sf-09` or `sf-18` asks the human to confirm M1. Or now: preflight fails on any token in the cell it cannot read | The preflight fails closed everywhere else; a dropped dependency passes silently | `open` |
+| W2 | `sf-01` | Section 7 names owners for the contract surface snapshot test and the append-only `_history` tables (`PHASE_1_PLAN.md`, GridTopology, before `p1-s01e`), but neither owning plan has an entry for them yet; `AI_HARNESS_PLAN.md` section 7 now links here | Add both as parts in `P1_S01_GRID_TOPOLOGY_PLAN.md` ahead of `p1-s01e`, in their own product-plan pull request with `write-step-plan` or by hand | Without a row, nothing gates `p1-s01e` on them and M1 can start without them | `open` |
 
 ## 5. Observations and improvement
 

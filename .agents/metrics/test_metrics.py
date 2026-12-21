@@ -17,6 +17,8 @@ ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=os.path.dirna
 # The merge of PR #65: the newest main commit these expectations were checked on. Pinning it keeps later plan
 # edits (a decided X item, p1-s01e starting) from changing the results.
 PINNED = "07ec3d5"
+# The merge of PR #75, the first main commit with SOFTWARE_FACTORY_PLAN.md's Parts table closed for sf-01..sf-21.
+FACTORY = "8044906"
 AS_OF = dt.datetime(2026, 12, 10, tzinfo=dt.timezone.utc)
 
 
@@ -63,6 +65,27 @@ class History(unittest.TestCase):
         self.assertEqual(z["Z6"]["decided"], dt.date(2026, 11, 15))
         self.assertEqual(z["Z6"]["days_open"], 1)
         self.assertNotIn("Z9", z)  # `information` is not a decision to wait for
+
+
+class StepIds(unittest.TestCase):
+    """One pattern, shared with preflight.py, for every kind of step ID (sf-01)."""
+
+    def test_pattern(self):
+        import re
+        for good in ("ai-07a", "ai-24", "p1-s01c", "p12-s03", "sf-01", "sf-21"):
+            self.assertTrue(re.fullmatch(metrics.STEP_ID, good), good)
+        for bad in ("sf-", "sf01", "xy-01", "p1-01", "s01c", "M1"):
+            self.assertFalse(re.fullmatch(metrics.STEP_ID, bad), bad)
+        self.assertEqual(metrics.STEP_BRANCH.match("step/sf-01-close-out").group(1), "sf-01")
+        self.assertEqual(metrics.STEP_BRANCH.match("step/ai-07a-flaky-tests").group(1), "ai-07a")
+
+    def test_every_sf_part_in_the_factory_plan(self):
+        steps, _ = metrics.collect(metrics.Repo(ROOT, FACTORY), ".ai/plans", "sf-*", AS_OF)
+        self.assertEqual([s["step"] for s in steps], [f"sf-{n:02d}" for n in range(1, 22)])
+
+    def test_suffixed_ai_part(self):
+        steps, _ = metrics.collect(metrics.Repo(ROOT, FACTORY), ".ai/plans", "ai-07*", AS_OF)
+        self.assertEqual([s["step"] for s in steps], ["ai-07", "ai-07a"])
 
 
 class Decision(unittest.TestCase):

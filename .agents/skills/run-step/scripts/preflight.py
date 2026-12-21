@@ -27,7 +27,9 @@ import re
 import subprocess
 import sys
 
-STEP_ID = re.compile(r"\b(?:ai-\d+|p\d+-s\d+[a-z]?)\b")
+# One step-ID pattern for every script that reads plans (metrics.py imports it): `ai-07a`, `sf-01`, `p1-s01c`.
+STEP_ID_PATTERN = r"(?:(?:ai|sf)-\d+[a-z]?|p\d+-s\d+[a-z]?)"
+STEP_ID = re.compile(rf"\b{STEP_ID_PATTERN}\b")
 DECIDED = re.compile(r"^`?(keep|change|information|open \(non-blocking)", re.IGNORECASE)
 
 
@@ -80,11 +82,13 @@ def strip_ticks(s):
     return s.replace("`", "").strip()
 
 
-DEP = re.compile(r"(ai-\d+|p\d+-s\d+[a-z]?|s\d+[a-z]?)(?:\s*(?:–|\.\.)\s*(ai-\d+|p\d+-s\d+[a-z]?|s\d+[a-z]?))?")
+DEP_TOKEN = rf"(?:{STEP_ID_PATTERN}|s\d+[a-z]?)"  # s01c: a short ID in the step's own phase
+DEP = re.compile(rf"({DEP_TOKEN})(?:\s*(?:–|\.\.)\s*({DEP_TOKEN}))?")
+NUMBERED = re.compile(r"(ai|sf)-(\d+)")
 
 
 def expand_deps(text, own_id):
-    """Parse a 'Depends on' cell: `ai-04`, `ai-04`–`ai-06`, s01c, s01a, s01b (note), or —."""
+    """Parse a 'Depends on' cell: `ai-04`, `ai-04`–`ai-06`, `sf-06`–`sf-08`, s01c, s01a, s01b (note), or —."""
     phase = own_id.split("-s")[0] if re.match(r"p\d+-s", own_id) else None
 
     def full(token):
@@ -93,8 +97,9 @@ def expand_deps(text, own_id):
     deps = []
     for m in DEP.finditer(strip_ticks(text)):
         start, end = full(m.group(1)), m.group(2) and full(m.group(2))
-        if end and start.startswith("ai-") and end.startswith("ai-"):
-            deps += [f"ai-{n:02d}" for n in range(int(start[3:]), int(end[3:]) + 1)]
+        a, b = NUMBERED.fullmatch(start), end and NUMBERED.fullmatch(end)
+        if a and b and a.group(1) == b.group(1):
+            deps += [f"{a.group(1)}-{n:02d}" for n in range(int(a.group(2)), int(b.group(2)) + 1)]
         else:
             deps += [start] + ([end] if end else [])
     return [d for d in dict.fromkeys(deps) if d != own_id]

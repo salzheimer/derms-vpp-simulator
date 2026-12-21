@@ -32,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "skills", "run-step", "scripts"))
 import preflight  # noqa: E402  (shared Markdown table parsing: tables, cells, review_items, find_parts)
 
-STEP_ID = r"(?:ai-\d+[a-z]?|p\d+-s\d+[a-z]?)"
+STEP_ID = preflight.STEP_ID_PATTERN
 MERGE = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)$")
 STEP_BRANCH = re.compile(rf"^step/({STEP_ID})(?:-|$)")
 OTHER_BRANCH = re.compile(rf"^[a-z]+/({STEP_ID})(?:-|$)")

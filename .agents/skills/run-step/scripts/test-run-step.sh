@@ -48,6 +48,10 @@ plans='# Plan
 | `ai-01` | One | — | Done (PR #2) | x |
 | `ai-02` | Two | — | Done (PR #3) | x |
 | `ai-03` | Three | `ai-01`–`ai-02` | Not started | x |
+| `ai-07a` | Suffixed | — | Done (PR #4) | x |
+| `sf-01` | Factory | `ai-07a` | Done (PR #5) | x |
+| `sf-02` | Factory two | `sf-01`, `ai-07a` | Not started | x |
+| `sf-03` | Factory range | `sf-01`–`sf-02` | Not started | x |
 
 ### Choices in `p9-s01a`, for review
 
@@ -68,6 +72,11 @@ expect "range deps, decided items" 0 "PASS  dependency ai-02" "$r" "$P" ai-03
 expect "short deps resolve to the phase" 1 "FAIL  dependency p9-s01b: \"Not started\"" "$r" "$P" p9-s01c
 expect "item without Decision blocks" 1 "FAIL  review item Y1" "$r" "$P" p9-s01b
 expect "done step refuses" 1 "FAIL  step row: .*Done" "$r" "$P" p9-s01a
+expect "suffixed ID has its row" 1 "FAIL  step row: .*Done" "$r" "$P" ai-07a
+expect "sf step finds its row" 1 "FAIL  step row: .*Done" "$r" "$P" sf-01
+expect "sf deps, including a suffixed one" 0 "PASS  dependency ai-07a" "$r" "$P" sf-02
+expect "sf deps resolve" 0 "PASS  dependency sf-01" "$r" "$P" sf-02
+expect "sf range deps" 1 "FAIL  dependency sf-02: \"Not started\"" "$r" "$P" sf-03
 expect "unknown step" 1 "found 0" "$r" "$P" p9-s99
 echo x > "$r/dirty.txt"
 expect "dirty tree" 1 "FAIL  working tree" "$r" "$P" ai-03

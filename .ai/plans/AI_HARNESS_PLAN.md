@@ -197,6 +197,17 @@ These cannot be done by an agent from this environment, or they are a human's de
 
 ## 7. After the harness: project decisions and changes
 
+**Moved (`sf-01`):** each item below now has a home outside this plan; the text after this list is kept as it was recorded.
+
+* Exception, `ai-07a`: done in this plan (section 4, `ai-07a`).
+* Item 1: the review-items tables of `P1_S01_GRID_TOPOLOGY_PLAN.md` ([X1–X13](P1_S01_GRID_TOPOLOGY_PLAN.md#departures-in-p1-s01c-for-review), [Y1–Y6](P1_S01_GRID_TOPOLOGY_PLAN.md#choices-in-p1-s01d-for-review)); the reviewer findings not yet in a table are collected by [`sf-03`](SOFTWARE_FACTORY_PLAN.md#stage-2-prepare-and-observe-the-first-live-run).
+* Item 2: [SOFTWARE_FACTORY_PLAN.md, section 7](SOFTWARE_FACTORY_PLAN.md#7-handed-to-the-product-plans), "Contract surface snapshot test".
+* Item 3: milestone M1 in [SOFTWARE_FACTORY_PLAN.md, section 4](SOFTWARE_FACTORY_PLAN.md#stage-2-prepare-and-observe-the-first-live-run).
+* Items 4 and 7: [SOFTWARE_FACTORY_PLAN.md, section 7](SOFTWARE_FACTORY_PLAN.md#7-handed-to-the-product-plans), "Sidecar test tooling and Consultant tests".
+* Item 5: [SOFTWARE_FACTORY_PLAN.md, section 4](SOFTWARE_FACTORY_PLAN.md#stage-7-after-the-merge), "Deferred".
+* Item 6: [SOFTWARE_FACTORY_PLAN.md, section 7](SOFTWARE_FACTORY_PLAN.md#7-handed-to-the-product-plans), "Append-only `_history` tables".
+* Item 8: [`sf-18`](SOFTWARE_FACTORY_PLAN.md#stage-6-observe-and-improve).
+
 Not part of this plan. Listed in the order they should follow Stage A, because the harness depends on them or exposes them. Each one goes through its owning plan and the normal workflow, using the hardened harness:
 
 **Exception, before `ai-08`: fix the flaky tests** (`ai-07a`). Four tests failed intermittently in `ci` on runs that changed no code. `ai-07a` found two causes: a startup race in `WebApplicationFactory` (the first three) and the static Serilog logger shared by parallel test hosts (the fourth):
