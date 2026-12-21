@@ -35,7 +35,7 @@ Reviewers and authors raise points that never reach a review-items table, and th
 
 * the reviewer's reports on its pull requests: review comments, and replayed reports under `.agents/evals/results/reviewer-pr<n>/`;
 * its pull request descriptions: "Review items", "Risks and follow-up", and any deviations section;
-* plan text that lists findings awaiting a table (for example `.ai/plans/AI_HARNESS_PLAN.md`, section 7, item 1).
+* plan text that lists findings awaiting a table (for example `.ai/plans/AI_HARNESS_PLAN.md`, section 7, item 1). Take such a list whole, even the findings that belong to a part the target does not depend on: the list is the record that they are waiting.
 
 A finding belongs in a table when it is a review item (`agent-workflow.md`): a departure from the plan, an open choice the plan and the tests left to the agent, or an addition to the public surface. Check the plan, the code, and the tests for each one before adding it: a finding the plan already covers, or one a later change made moot, is not added; say so in the brief's notes.
 
@@ -61,6 +61,8 @@ Then one section per item, grouped by theme (contract shape, errors, reads, test
 * **Options:** at least *keep as built* and one concrete *change*, each with its cost: what a change touches (contract, tests, docs, a later part) and which part would carry it.
 * **Recommendation:** one option and its reason, citing a source: a rule, a decision ID, a test, the code, or a standard. Where the evidence is thin, say so and name who could settle it; never present a guess as settled.
 * **Blocks:** the parts from `open-items.py`.
+
+Rows added in step 3 that do not hold the target go in a last group, "Also added, holding other parts", in the same form, so they are decided while the evidence is fresh.
 
 End with notes: findings checked and not added (step 3), and anything the human should know that is not an item.
 
