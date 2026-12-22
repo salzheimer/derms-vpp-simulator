@@ -1,0 +1,3 @@
+# Rva.Modules.Simulation.Contracts
+
+# Error codes
