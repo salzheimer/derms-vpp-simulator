@@ -1,0 +1,3 @@
+# Rva.Modules.Telemetry.Contracts
+
+# Error codes
