@@ -193,7 +193,9 @@ public class ConstraintPathTests(PostgresContainerFixture postgres)
         var id = await context.AssetIdAsync("FXA-ASSET");
         var before = await context.NowAsync();
         // FI-6: change the node, so its version valid before the change is in the history table, then lose that row.
+        // History is append-only, so bypass its one trigger in this throwaway database first (V4).
         await context.ExecuteAsync($"UPDATE topology.{table} SET {change} WHERE {codeColumn} = '{code}'");
+        await context.ExecuteAsync($"ALTER TABLE topology.{table}_history DISABLE TRIGGER trg_{table}_history_append_only");
         await context.ExecuteAsync($"DELETE FROM topology.{table}_history WHERE {codeColumn} = '{code}'");
 
         var path = await context.QueryAsync(q => q.GetConstraintPathAsync(id, before, Token));
@@ -213,6 +215,8 @@ public class ConstraintPathTests(PostgresContainerFixture postgres)
         var id = await context.AssetIdAsync("FXD-HOME-01-BESS");
         var before = await context.NowAsync();
         await context.ExecuteAsync("UPDATE topology.microgrids SET export_limit_kw = 400 WHERE microgrid_code = 'FXD-MG'");
+        // FI-6 (V4): bypass the history table's append-only trigger in this throwaway database, then lose the row.
+        await context.ExecuteAsync("ALTER TABLE topology.microgrids_history DISABLE TRIGGER trg_microgrids_history_append_only");
         await context.ExecuteAsync("DELETE FROM topology.microgrids_history WHERE microgrid_code = 'FXD-MG'");
 
         var path = await context.QueryAsync(q => q.GetConstraintPathAsync(id, before, Token));
@@ -226,6 +230,8 @@ public class ConstraintPathTests(PostgresContainerFixture postgres)
         var database = await postgres.CreateDatabaseAsync(TestDatabaseTemplate.Fixtures, Token);
         var before = await database.NowAsync(Token);
         await database.ExecuteAsync("UPDATE topology.substations SET rated_capacity_kva = 31000 WHERE substation_code = 'FXA-SUB'", Token);
+        // FI-6 (V4): bypass the history table's append-only trigger in this throwaway database, then lose the row.
+        await database.ExecuteAsync("ALTER TABLE topology.substations_history DISABLE TRIGGER trg_substations_history_append_only", Token);
         await database.ExecuteAsync("DELETE FROM topology.substations_history WHERE substation_code = 'FXA-SUB'", Token);
         await using var host = new TopologyHostFactory(database.ConnectionString);
         using var client = host.CreateClient();
