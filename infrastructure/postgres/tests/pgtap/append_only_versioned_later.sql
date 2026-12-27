@@ -4,7 +4,7 @@
 BEGIN;
 \ir ../fixtures/_helpers.sql
 
-SELECT plan(8);
+SELECT plan(10);
 
 CREATE TABLE topology.pgtap_widgets
 (
@@ -54,6 +54,15 @@ SELECT set_eq(
     $$SELECT md5(h::text) FROM topology.pgtap_widgets_history h$$,
     $$SELECT archived FROM i05_row$$,
     'I-05: the history row is still there after the rejected DELETE (I-02)');
+
+SELECT throws_ok(
+    $$TRUNCATE topology.pgtap_widgets_history$$,
+    'P0001', 'topology.pgtap_widgets_history is append-only',
+    'I-05: TRUNCATE on topology.pgtap_widgets_history raises topology.pgtap_widgets_history is append-only (I-06, shape 8)');
+SELECT set_eq(
+    $$SELECT md5(h::text) FROM topology.pgtap_widgets_history h$$,
+    $$SELECT archived FROM i05_row$$,
+    'I-05: the history row is still there after the rejected TRUNCATE (I-06, shape 8)');
 
 SELECT * FROM finish();
 ROLLBACK;
