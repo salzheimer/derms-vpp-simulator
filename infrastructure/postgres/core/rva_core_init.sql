@@ -484,6 +484,9 @@ END $$;
 CREATE OR REPLACE TRIGGER trg_grid_nodes_append_only
     BEFORE UPDATE OR DELETE ON topology.grid_nodes
     FOR EACH ROW EXECUTE FUNCTION topology.reject_change();
+CREATE OR REPLACE TRIGGER trg_grid_nodes_truncate_append_only
+    BEFORE TRUNCATE ON topology.grid_nodes
+    FOR EACH STATEMENT EXECUTE FUNCTION topology.reject_change();
 
 
 -- =====================================================================
@@ -585,6 +588,8 @@ CREATE OR REPLACE TRIGGER trg_grid_state_events_record BEFORE INSERT ON topology
     FOR EACH ROW EXECUTE FUNCTION topology.record_grid_state_event();
 CREATE OR REPLACE TRIGGER trg_grid_state_events_append_only BEFORE UPDATE OR DELETE ON topology.grid_state_events
     FOR EACH ROW EXECUTE FUNCTION topology.reject_change();
+CREATE OR REPLACE TRIGGER trg_grid_state_events_truncate_append_only BEFORE TRUNCATE ON topology.grid_state_events
+    FOR EACH STATEMENT EXECUTE FUNCTION topology.reject_change();
 
 -- The latest state of every node and asset that has events, as known at a point in time: events that happened and
 -- were recorded by then. Targets with no row are in their normal state (connected_energized).
@@ -657,6 +662,7 @@ LANGUAGE plpgsql AS $$
 DECLARE
     missing         text;
     trigger_count   int;
+    history_trigger_count int;
 BEGIN
     SELECT string_agg(e.name || ' ' || e.type, ', ') INTO missing
     FROM (
@@ -682,6 +688,16 @@ BEGIN
 
     IF trigger_count <> 1 THEN
         RAISE EXCEPTION 'topology.% is missing its versioning trigger', t;
+    END IF;
+
+    SELECT count(*) INTO history_trigger_count
+    FROM pg_trigger
+    WHERE tgrelid = format('topology.%I', t || '_history')::regclass
+      AND tgname = 'trg_' || t || '_history_append_only'
+      AND NOT tgisinternal;
+
+    IF history_trigger_count <> 1 THEN
+        RAISE EXCEPTION 'topology.%_history is missing its append-only trigger', t;
     END IF;
 END $$;
 
@@ -782,6 +798,15 @@ BEGIN
         'CREATE OR REPLACE TRIGGER %I BEFORE INSERT OR UPDATE OR DELETE ON topology.%I '
         'FOR EACH ROW EXECUTE FUNCTION topology.version_row()',
         'trg_' || t || '_versioning', t);
+
+    EXECUTE format(
+        'CREATE OR REPLACE TRIGGER %I BEFORE UPDATE OR DELETE ON topology.%I '
+        'FOR EACH ROW EXECUTE FUNCTION topology.reject_change()',
+        'trg_' || t || '_history_append_only', t || '_history');
+    EXECUTE format(
+        'CREATE OR REPLACE TRIGGER %I BEFORE TRUNCATE ON topology.%I '
+        'FOR EACH STATEMENT EXECUTE FUNCTION topology.reject_change()',
+        'trg_' || t || '_history_truncate_append_only', t || '_history');
 
     -- The table as it was at a point in time: current rows valid then, plus archived versions.
     EXECUTE format(
@@ -1141,6 +1166,9 @@ END $$;
 CREATE OR REPLACE TRIGGER trg_simulation_run_events_append_only
     BEFORE UPDATE OR DELETE ON simulation.simulation_run_events
     FOR EACH ROW EXECUTE FUNCTION simulation.reject_change();
+CREATE OR REPLACE TRIGGER trg_simulation_run_events_truncate_append_only
+    BEFORE TRUNCATE ON simulation.simulation_run_events
+    FOR EACH STATEMENT EXECUTE FUNCTION simulation.reject_change();
 
 -- Run inputs are fixed once a run leaves Pending, so a run can be reproduced exactly.
 CREATE OR REPLACE FUNCTION simulation.require_pending_run() RETURNS trigger
