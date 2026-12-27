@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Rva.Modules.GridTopology.Contracts;
+using Rva.Modules.GridTopology.Features.ChangeAssetLifecycle;
+using Rva.Modules.GridTopology.Features.ChangeParticipation;
 using Rva.Modules.GridTopology.Features.GetAsset;
 using Rva.Modules.GridTopology.Features.GetAssetsBySubstation;
 using Rva.Modules.GridTopology.Features.GetConstraintPath;
@@ -13,8 +15,10 @@ using Rva.Modules.GridTopology.Features.GetSubstationTree;
 using Rva.Modules.GridTopology.Features.ProtocolMappings;
 using Rva.Modules.GridTopology.Features.Reads;
 using Rva.Modules.GridTopology.Features.RecordGridStateEvent;
+using Rva.Modules.GridTopology.Features.RegisterAsset;
 using Rva.Modules.GridTopology.Features.ResolveNode;
 using Rva.Modules.GridTopology.Persistence;
+using Rva.Modules.GridTopology.Persistence.Outbox;
 
 namespace Rva.Modules.GridTopology;
 
@@ -39,6 +43,7 @@ public static class GridTopologyModule
             GridTopologyDbContext.Configure(options, configuration.GetConnectionString("Core") ?? "")
                 .AddInterceptors(provider.GetRequiredService<ChangeContextInterceptor>()));
         services.AddScoped<UnitOfWork>();
+        services.AddScoped<IOutboxWriter, OutboxWriter>();
         services.AddSingleton<LookupCatalog>();
 
         services.TryAddSingleton(TimeProvider.System);
@@ -67,6 +72,9 @@ public static class GridTopologyModule
         GetAssetEndpoint.Map(group);
         GetSubstationTreeEndpoint.Map(group);
         RecordGridStateEventEndpoint.Map(group);
+        RegisterAssetEndpoint.Map(group);
+        ChangeAssetLifecycleEndpoint.Map(group);
+        ChangeParticipationEndpoint.Map(group);
         return endpoints;
     }
 
