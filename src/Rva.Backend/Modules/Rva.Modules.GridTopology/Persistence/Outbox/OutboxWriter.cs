@@ -17,7 +17,11 @@ internal interface IOutboxWriter
 }
 
 /// <inheritdoc cref="IOutboxWriter"/>
-internal sealed class OutboxWriter : IOutboxWriter
+internal sealed class OutboxWriter(GridTopologyDbContext db) : IOutboxWriter
 {
-    public void Add(IIntegrationEvent integrationEvent) => throw new NotImplementedException();
+    public void Add(IIntegrationEvent integrationEvent)
+    {
+        var (eventId, eventType, payload) = EventSerializer.Describe(integrationEvent);
+        db.OutboxMessages.Add(new OutboxMessage(eventId, eventType, payload));
+    }
 }

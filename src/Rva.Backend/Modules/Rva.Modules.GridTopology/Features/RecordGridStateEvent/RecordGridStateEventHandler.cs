@@ -16,8 +16,8 @@ namespace Rva.Modules.GridTopology.Features.RecordGridStateEvent;
 /// <remarks>
 /// The request is checked in this order, and nothing reaches the database until the request itself is valid:
 /// <list type="number">
-/// <item>Exactly one target, a node with a known level and a code, or an asset code: Validation
-/// <see cref="GridTopologyErrors.GridStateTargetInvalid"/>.</item>
+/// <item>Exactly one target, a node with a known level and a code, or an asset code, each code at most 50
+/// characters: Validation <see cref="GridTopologyErrors.GridStateTargetInvalid"/>.</item>
 /// <item>A known state: Validation <see cref="GridTopologyErrors.GridStateUnknown"/>.</item>
 /// <item><c>occurredAt</c> given with a UTC offset (<see cref="GridTopologyErrors.OccurredAtInvalid"/>) and not after
 /// the app clock (<see cref="GridTopologyErrors.OccurredInFuture"/>). The database checks it again against its own
@@ -105,11 +105,18 @@ internal sealed class RecordGridStateEventHandler(
                     $"node.level must be one of {string.Join(", ", GridNodeLevels.All)}.");
             if (string.IsNullOrWhiteSpace(node.Code))
                 return Error.Validation(GridTopologyErrors.GridStateTargetInvalid, "node.code is required.");
+            if (node.Code.Length > MaxCodeLength)
+                return Error.Validation(GridTopologyErrors.GridStateTargetInvalid, $"node.code is longer than {MaxCodeLength} characters.");
         }
         else if (string.IsNullOrWhiteSpace(request.AssetCode))
             return Error.Validation(GridTopologyErrors.GridStateTargetInvalid, "assetCode must not be blank.");
+        else if (request.AssetCode.Length > MaxCodeLength)
+            return Error.Validation(GridTopologyErrors.GridStateTargetInvalid, $"assetCode is longer than {MaxCodeLength} characters.");
         return null;
     }
+
+    /// <summary>Node and asset codes are VARCHAR(50); a longer one is a malformed target, not an unknown one (Y4, Y8).</summary>
+    private const int MaxCodeLength = 50;
 
     /// <summary>A node that exists now at this level with this code, and whether it can island.</summary>
     private sealed record NodeTarget(GridNodeId GridNodeId, bool CanIsland);

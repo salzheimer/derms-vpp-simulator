@@ -34,6 +34,18 @@ internal static class DatabaseErrorClassifier
         };
     }
 
+    /// <summary>
+    /// The database's rejection when <paramref name="exception"/> is a constraint or trigger violation (SQLSTATE class
+    /// 23, or P0001 from a trigger's RAISE) that <see cref="ClassifyExpected"/> does not treat as expected: the
+    /// database refused something the domain accepted, a validation gap (plan p1-s01, section 4). Null otherwise.
+    /// </summary>
+    public static PostgresException? IsValidationGap(Exception exception) =>
+        ClassifyExpected(exception) is null
+        && FindPostgresException(exception) is { } postgres
+        && (postgres.SqlState.StartsWith("23", StringComparison.Ordinal) || postgres.SqlState == PostgresErrorCodes.RaiseException)
+            ? postgres
+            : null;
+
     private static PostgresException? FindPostgresException(Exception exception)
     {
         for (var current = exception; current is not null; current = current.InnerException)

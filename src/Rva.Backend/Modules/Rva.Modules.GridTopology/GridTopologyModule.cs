@@ -57,6 +57,9 @@ public static class GridTopologyModule
         services.AddScoped<GetSubstationTreeHandler>();
         services.AddScoped<GetGridStateHandler>();
         services.AddScoped<RecordGridStateEventHandler>();
+        services.AddScoped<RegisterAssetHandler>();
+        services.AddScoped<ChangeAssetLifecycleHandler>();
+        services.AddScoped<ChangeParticipationHandler>();
         services.AddScoped<IGridTopologyQueries, GridTopologyQueries>();
 
         services.AddHealthChecks().AddCheck<ReadinessCheck>(ReadinessCheck.Name, tags: [ReadinessTag], timeout: TimeSpan.FromSeconds(5));
