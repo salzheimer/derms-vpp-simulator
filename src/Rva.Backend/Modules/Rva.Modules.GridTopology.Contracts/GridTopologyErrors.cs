@@ -78,4 +78,106 @@ public static class GridTopologyErrors
     /// offset (ex. <c>2026-11-07T08:00:00Z</c>).
     /// </summary>
     public const string OccurredAtInvalid = "GridTopology.OccurredAtInvalid";
+
+    // ---- Asset writes (p1-s01e): POST /assets, /assets/{code}/lifecycle, /assets/{code}/participation
+
+    /// <summary>
+    /// Validation: a request body cannot be read: malformed JSON, a member of the wrong type, a number that is not
+    /// finite, or no body at all. Any GridTopology endpoint with a body (Y8).
+    /// </summary>
+    public const string RequestBodyInvalid = "GridTopology.RequestBodyInvalid";
+
+    /// <summary>Validation: an asset code is missing, blank, or longer than 50 characters.</summary>
+    public const string AssetCodeInvalid = "GridTopology.AssetCodeInvalid";
+
+    /// <summary>
+    /// Validation: an asset names no connection point or more than one (premise, neighborhood transformer, feeder,
+    /// substation), or a connection code is blank or longer than 50 characters.
+    /// </summary>
+    public const string AssetConnectionInvalid = "GridTopology.AssetConnectionInvalid";
+
+    /// <summary>Rule: no node at the asset's connection level has the given code.</summary>
+    public const string ConnectionNodeNotFound = "GridTopology.ConnectionNodeNotFound";
+
+    /// <summary>Rule: no microgrid has the given code.</summary>
+    public const string MicrogridNotFound = "GridTopology.MicrogridNotFound";
+
+    /// <summary>Validation: the interconnection type is missing or is not a known code (btm, ftm, atm).</summary>
+    public const string InterconnectionTypeUnknown = "GridTopology.InterconnectionTypeUnknown";
+
+    /// <summary>
+    /// Rule: an asset connected at a neighborhood transformer, feeder, or substation must be <c>ftm</c>; only a
+    /// premise-connected asset may be <c>btm</c> or <c>atm</c> (GT-06).
+    /// </summary>
+    public const string InterconnectionTypeNotAllowed = "GridTopology.InterconnectionTypeNotAllowed";
+
+    /// <summary>
+    /// Rule: a microgrid member must sit under the microgrid's own feeder, or its own substation for a substation
+    /// microgrid (GT-07).
+    /// </summary>
+    public const string MicrogridMembershipInvalid = "GridTopology.MicrogridMembershipInvalid";
+
+    /// <summary>
+    /// Validation: an asset's ratings are missing or inconsistent: <c>ratedPMinKw</c> above <c>ratedPMaxKw</c>, power
+    /// above <c>ratedKva</c>, <c>ratedKva</c> not above 0, or a negative <c>exportLimitKw</c>. The message names each
+    /// field at fault.
+    /// </summary>
+    public const string AssetRatingsInvalid = "GridTopology.AssetRatingsInvalid";
+
+    /// <summary>
+    /// Validation: an asset has no components or more than 100, or a component has no known technology type or a
+    /// <c>unitCount</c> not above 0. The message names each field at fault.
+    /// </summary>
+    public const string AssetComponentsInvalid = "GridTopology.AssetComponentsInvalid";
+
+    /// <summary>Rule: no hardware profile has the given code (an asset's control profile or a component's profile).</summary>
+    public const string HardwareProfileNotFound = "GridTopology.HardwareProfileNotFound";
+
+    /// <summary>
+    /// Rule: a component's hardware profile is of another technology than the component, or is control-only
+    /// equipment, which components cannot use.
+    /// </summary>
+    public const string ComponentProfileMismatch = "GridTopology.ComponentProfileMismatch";
+
+    /// <summary>
+    /// Validation: the lifecycle target is missing or is not a lifecycle state code (planned, installed, commissioned,
+    /// decommissioned). A known state that is not forward of the current one is <see cref="LifecycleTransitionNotAllowed"/>.
+    /// </summary>
+    public const string LifecycleStateUnknown = "GridTopology.LifecycleStateUnknown";
+
+    /// <summary>
+    /// Validation: commissioning needs an <c>inServiceDate</c> (yyyy-MM-dd) that is not after today in the utility
+    /// time zone (D18).
+    /// </summary>
+    public const string InServiceDateInvalid = "GridTopology.InServiceDateInvalid";
+
+    /// <summary>
+    /// Validation: decommissioning needs a <c>decommissionedDate</c> (yyyy-MM-dd) that is not after today in the
+    /// utility time zone (D18) and not before the asset's in-service date.
+    /// </summary>
+    public const string DecommissionedDateInvalid = "GridTopology.DecommissionedDateInvalid";
+
+    /// <summary>
+    /// Conflict: lifecycle changes go forward only: planned, installed, commissioned, decommissioned; skipping forward is
+    /// allowed, and decommissioning needs an installed or commissioned asset (D7).
+    /// </summary>
+    public const string LifecycleTransitionNotAllowed = "GridTopology.LifecycleTransitionNotAllowed";
+
+    /// <summary>Conflict: the asset is decommissioned, which is terminal; it accepts no further change.</summary>
+    public const string AssetIsDecommissioned = "GridTopology.AssetIsDecommissioned";
+
+    /// <summary>
+    /// Conflict: active or suspended participation needs a commissioned asset, so an asset that is not commissioned
+    /// cannot become active or suspended, and an active or suspended asset cannot be decommissioned (D8, GT-16).
+    /// </summary>
+    public const string ParticipationLifecycleConflict = "GridTopology.ParticipationLifecycleConflict";
+
+    /// <summary>Validation: the participation target is missing or is not one of not_enrolled, active, suspended, opted_out.</summary>
+    public const string ParticipationStateUnknown = "GridTopology.ParticipationStateUnknown";
+
+    /// <summary>
+    /// Conflict: D8 does not allow this participation change. Allowed: not_enrolled to active, active to and from
+    /// suspended, active or suspended to opted_out, opted_out to active.
+    /// </summary>
+    public const string ParticipationTransitionNotAllowed = "GridTopology.ParticipationTransitionNotAllowed";
 }

@@ -1,4 +1,43 @@
 # Rva.Modules.GridTopology.Contracts
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned sealed record
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned..ctor(System.Guid EventId, Rva.SharedKernel.Identifiers.AssetId AssetId, string AssetCode, System.Collections.Generic.IReadOnlyList<Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode> Technologies, Rva.SharedKernel.ReferenceCodes.InterconnectionTypeCode InterconnectionType, Rva.SharedKernel.Units.Kilowatts RatedPMinKw, Rva.SharedKernel.Units.Kilowatts RatedPMaxKw, Rva.SharedKernel.Units.KilovoltAmperes RatedKva, Rva.SharedKernel.Units.Kilowatts? ExportLimitKw, string LifecycleState, string ParticipationState)
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.AssetCode property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.AssetId property Rva.SharedKernel.Identifiers.AssetId { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.EventId property System.Guid { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.ExportLimitKw property Rva.SharedKernel.Units.Kilowatts? { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.InterconnectionType property Rva.SharedKernel.ReferenceCodes.InterconnectionTypeCode { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.LifecycleState property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.ParticipationState property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.RatedKva property Rva.SharedKernel.Units.KilovoltAmperes { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.RatedPMaxKw property Rva.SharedKernel.Units.Kilowatts { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.RatedPMinKw property Rva.SharedKernel.Units.Kilowatts { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetDecommissioned.Technologies property System.Collections.Generic.IReadOnlyList<Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode> { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered sealed record
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered..ctor(System.Guid EventId, Rva.SharedKernel.Identifiers.AssetId AssetId, string AssetCode, System.Collections.Generic.IReadOnlyList<Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode> Technologies, Rva.SharedKernel.ReferenceCodes.InterconnectionTypeCode InterconnectionType, Rva.SharedKernel.Units.Kilowatts RatedPMinKw, Rva.SharedKernel.Units.Kilowatts RatedPMaxKw, Rva.SharedKernel.Units.KilovoltAmperes RatedKva, Rva.SharedKernel.Units.Kilowatts? ExportLimitKw, string LifecycleState, string ParticipationState)
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.AssetCode property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.AssetId property Rva.SharedKernel.Identifiers.AssetId { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.EventId property System.Guid { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.ExportLimitKw property Rva.SharedKernel.Units.Kilowatts? { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.InterconnectionType property Rva.SharedKernel.ReferenceCodes.InterconnectionTypeCode { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.LifecycleState property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.ParticipationState property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.RatedKva property Rva.SharedKernel.Units.KilovoltAmperes { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.RatedPMaxKw property Rva.SharedKernel.Units.Kilowatts { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.RatedPMinKw property Rva.SharedKernel.Units.Kilowatts { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetRegistered.Technologies property System.Collections.Generic.IReadOnlyList<Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode> { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated sealed record
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated..ctor(System.Guid EventId, Rva.SharedKernel.Identifiers.AssetId AssetId, string AssetCode, System.Collections.Generic.IReadOnlyList<Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode> Technologies, Rva.SharedKernel.ReferenceCodes.InterconnectionTypeCode InterconnectionType, Rva.SharedKernel.Units.Kilowatts RatedPMinKw, Rva.SharedKernel.Units.Kilowatts RatedPMaxKw, Rva.SharedKernel.Units.KilovoltAmperes RatedKva, Rva.SharedKernel.Units.Kilowatts? ExportLimitKw, string LifecycleState, string ParticipationState)
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.AssetCode property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.AssetId property Rva.SharedKernel.Identifiers.AssetId { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.EventId property System.Guid { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.ExportLimitKw property Rva.SharedKernel.Units.Kilowatts? { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.InterconnectionType property Rva.SharedKernel.ReferenceCodes.InterconnectionTypeCode { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.LifecycleState property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.ParticipationState property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.RatedKva property Rva.SharedKernel.Units.KilovoltAmperes { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.RatedPMaxKw property Rva.SharedKernel.Units.Kilowatts { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.RatedPMinKw property Rva.SharedKernel.Units.Kilowatts { get; init; }
+Rva.Modules.GridTopology.Contracts.Events.AssetUpdated.Technologies property System.Collections.Generic.IReadOnlyList<Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode> { get; init; }
 Rva.Modules.GridTopology.Contracts.GridNodeLevels static class
 Rva.Modules.GridTopology.Contracts.GridNodeLevels.All static property System.Collections.Generic.IReadOnlyList<string> { get; }
 Rva.Modules.GridTopology.Contracts.GridNodeLevels.Feeder const string = "feeder"
@@ -15,15 +54,31 @@ Rva.Modules.GridTopology.Contracts.GridStates.Islanded const string = "islanded"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors static class
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AsOfInFuture const string = "GridTopology.AsOfInFuture"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AsOfInvalid const string = "GridTopology.AsOfInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AssetCodeInvalid const string = "GridTopology.AssetCodeInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AssetComponentsInvalid const string = "GridTopology.AssetComponentsInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AssetConnectionInvalid const string = "GridTopology.AssetConnectionInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AssetGridStateNotAllowed const string = "GridTopology.AssetGridStateNotAllowed"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AssetIsDecommissioned const string = "GridTopology.AssetIsDecommissioned"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AssetNotFound const string = "GridTopology.AssetNotFound"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.AssetRatingsInvalid const string = "GridTopology.AssetRatingsInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ChangeReasonInvalid const string = "GridTopology.ChangeReasonInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ComponentProfileMismatch const string = "GridTopology.ComponentProfileMismatch"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ConcurrentChange const string = "GridTopology.ConcurrentChange"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ConnectionNodeNotFound const string = "GridTopology.ConnectionNodeNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ConstraintPathIncomplete const string = "GridTopology.ConstraintPathIncomplete"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.DecommissionedDateInvalid const string = "GridTopology.DecommissionedDateInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.DuplicateCode const string = "GridTopology.DuplicateCode"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.GridStateTargetInvalid const string = "GridTopology.GridStateTargetInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.GridStateTargetNotFound const string = "GridTopology.GridStateTargetNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.GridStateUnknown const string = "GridTopology.GridStateUnknown"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.HardwareProfileNotFound const string = "GridTopology.HardwareProfileNotFound"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.InServiceDateInvalid const string = "GridTopology.InServiceDateInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.InterconnectionTypeNotAllowed const string = "GridTopology.InterconnectionTypeNotAllowed"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.InterconnectionTypeUnknown const string = "GridTopology.InterconnectionTypeUnknown"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.LifecycleStateUnknown const string = "GridTopology.LifecycleStateUnknown"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.LifecycleTransitionNotAllowed const string = "GridTopology.LifecycleTransitionNotAllowed"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.MicrogridMembershipInvalid const string = "GridTopology.MicrogridMembershipInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.MicrogridNotFound const string = "GridTopology.MicrogridNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.NodeCannotIsland const string = "GridTopology.NodeCannotIsland"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.NodeNotFound const string = "GridTopology.NodeNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.NodeQueryInvalid const string = "GridTopology.NodeQueryInvalid"
@@ -31,8 +86,12 @@ Rva.Modules.GridTopology.Contracts.GridTopologyErrors.OccurredAtInvalid const st
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.OccurredInFuture const string = "GridTopology.OccurredInFuture"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.PageCursorInvalid const string = "GridTopology.PageCursorInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.PageSizeInvalid const string = "GridTopology.PageSizeInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ParticipationLifecycleConflict const string = "GridTopology.ParticipationLifecycleConflict"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ParticipationStateUnknown const string = "GridTopology.ParticipationStateUnknown"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ParticipationTransitionNotAllowed const string = "GridTopology.ParticipationTransitionNotAllowed"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ProtocolMappingNotFound const string = "GridTopology.ProtocolMappingNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ProtocolMappingQueryInvalid const string = "GridTopology.ProtocolMappingQueryInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.RequestBodyInvalid const string = "GridTopology.RequestBodyInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.SubstationNotFound const string = "GridTopology.SubstationNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.TreeTooLarge const string = "GridTopology.TreeTooLarge"
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries interface
@@ -125,15 +184,31 @@ Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot.ServiceCapacityKva pro
 # Error codes
 GridTopology.AsOfInFuture
 GridTopology.AsOfInvalid
+GridTopology.AssetCodeInvalid
+GridTopology.AssetComponentsInvalid
+GridTopology.AssetConnectionInvalid
 GridTopology.AssetGridStateNotAllowed
+GridTopology.AssetIsDecommissioned
 GridTopology.AssetNotFound
+GridTopology.AssetRatingsInvalid
 GridTopology.ChangeReasonInvalid
+GridTopology.ComponentProfileMismatch
 GridTopology.ConcurrentChange
+GridTopology.ConnectionNodeNotFound
 GridTopology.ConstraintPathIncomplete
+GridTopology.DecommissionedDateInvalid
 GridTopology.DuplicateCode
 GridTopology.GridStateTargetInvalid
 GridTopology.GridStateTargetNotFound
 GridTopology.GridStateUnknown
+GridTopology.HardwareProfileNotFound
+GridTopology.InServiceDateInvalid
+GridTopology.InterconnectionTypeNotAllowed
+GridTopology.InterconnectionTypeUnknown
+GridTopology.LifecycleStateUnknown
+GridTopology.LifecycleTransitionNotAllowed
+GridTopology.MicrogridMembershipInvalid
+GridTopology.MicrogridNotFound
 GridTopology.NodeCannotIsland
 GridTopology.NodeNotFound
 GridTopology.NodeQueryInvalid
@@ -141,7 +216,11 @@ GridTopology.OccurredAtInvalid
 GridTopology.OccurredInFuture
 GridTopology.PageCursorInvalid
 GridTopology.PageSizeInvalid
+GridTopology.ParticipationLifecycleConflict
+GridTopology.ParticipationStateUnknown
+GridTopology.ParticipationTransitionNotAllowed
 GridTopology.ProtocolMappingNotFound
 GridTopology.ProtocolMappingQueryInvalid
+GridTopology.RequestBodyInvalid
 GridTopology.SubstationNotFound
 GridTopology.TreeTooLarge
