@@ -47,6 +47,15 @@ internal static class EventSerializer
         return (eventId, $"{type.Name}.{Version}", JsonSerializer.Serialize(integrationEvent, type, Options));
     }
 
+    /// <summary>
+    /// The event an outbox row holds, read by its versioned type (<c>AssetRegistered.v1</c>, <c>AssetUpdated.v1</c>,
+    /// <c>AssetDecommissioned.v1</c>) as the record <see cref="Describe"/> wrote. Throws when the type is not one this
+    /// version knows (a row from a newer version) or the payload does not read as that type; the relay counts either as
+    /// a failed attempt (F-10, F-11).
+    /// </summary>
+    public static IIntegrationEvent Deserialize(string eventType, string payload) =>
+        throw new NotImplementedException();
+
     /// <summary>A shared-kernel id or unit written as its plain number.</summary>
     private sealed class NumberConverter<T, TNumber>(Func<T, TNumber> toNumber, Func<TNumber, T> fromNumber) : JsonConverter<T>
     {

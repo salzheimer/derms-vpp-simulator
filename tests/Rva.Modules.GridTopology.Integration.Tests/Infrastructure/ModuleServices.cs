@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Rva.SharedKernel.IntegrationEvents;
 
 namespace Rva.Modules.GridTopology.Integration.Tests.Infrastructure;
 
@@ -34,10 +36,20 @@ internal sealed class ModuleServices : IAsyncDisposable
         services.AddLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Debug));
         services.AddGridTopologyModule(configuration);
         configure?.Invoke(services);
+        // The host supplies the publisher; without one, a module service that depends on it (the outbox relay, p1-s01f)
+        // could not be built. A test that runs the relay registers its own in configure, which this leaves in place.
+        services.TryAddSingleton<IIntegrationEventPublisher, NoPublisher>();
         return new ModuleServices(services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true }), logs);
     }
 
     public AsyncServiceScope CreateScope() => Provider.CreateAsyncScope();
 
     public ValueTask DisposeAsync() => Provider.DisposeAsync();
+}
+
+/// <summary>The publisher of module tests that do not run the relay: any call is a mistake in the test.</summary>
+internal sealed class NoPublisher : IIntegrationEventPublisher
+{
+    public ValueTask PublishAsync(IIntegrationEvent integrationEvent, CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException("This test registered no IIntegrationEventPublisher; register a RecordingPublisher to run the relay.");
 }
