@@ -277,6 +277,7 @@ K1–K11 are the shapes the test author's handoff listed and the human confirmed
 | K21 | Numbers in a request body | Only JSON numbers: `"5"` for a number is `RequestBodyInvalid` (stricter than the framework's web default) | E-18 calls a member of the wrong type a body that cannot be read | open |
 | K22 | `UnitOfWork` internals | Automatic savepoints off; `UnitOfWork.SaveAsync` saves mid-transaction, so a registration's event can carry the new asset id; every class 23 or P0001 rejection not classified as expected is rethrown as `DatabaseValidationGapException` (A-23 and D-20 now log the wrapper, with the rejection inside) | One transaction id for the asset, components, and outbox row (E-01 compares `xmin`); E-35 | open |
 | K23 | `GridStateTargetInvalid` for a target code over 50 characters | 400 on `POST /grid-state-events` (was 422 `GridStateTargetNotFound`) | E-18 (Y8, Y4): a code that cannot exist is a malformed target; the reviewed test requires it | `information` |
+| K24 | The implementer never changes the signatures the stubs define | `OutboxWriter` gained a primary-constructor dependency (`GridTopologyDbContext`) its stub did not have | It is internal and resolved from DI, and no test constructs it, so no reviewed test or public surface changed; the same case as Y9. Source: reviewer on PR #90 (finding 6) | `open` |
 
 ## 6. Test catalogue
 
