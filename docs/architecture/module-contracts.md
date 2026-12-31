@@ -99,6 +99,14 @@ A feature handler and a contract implementation may share the same internal logi
 
 **Integration events** (`Contracts/Events/`). `AssetRegistered`, `AssetUpdated` (a lifecycle change to installed or commissioned, or any participation change), and `AssetDecommissioned` share one shape: `EventId` (the outbox row's `event_id`, UUIDv7, for dropping duplicates), `AssetId`, `AssetCode` (the device key, D19), `Technologies` (the distinct technology codes of the components), `InterconnectionType`, `RatedPMinKw`, `RatedPMaxKw`, `RatedKva`, `ExportLimitKw` (null = no limit beyond `RatedPMaxKw`), and the `LifecycleState` and `ParticipationState` after the change. Each is written to `topology.outbox_messages` as `<Name>.v1` by the same transaction as the change, so every committed asset version has exactly one event; a command already in effect writes none. The payload is the record as JSON: camelCase members, ids and units as plain numbers, codes as strings.
 
+**Delivery** (`Persistence/Outbox/OutboxRelay.cs`, plan D13). The module's outbox relay hands each pending row to the host's `IIntegrationEventPublisher`, oldest first, and marks it published once the publisher accepts it; the host's dispatcher then calls every handler, best-effort. So an event is delivered **at least once up to the dispatcher**: a crash between hand-over and marking sends it again with the same `EventId`, and a handler that fails does not get it again (R2). Consumers therefore:
+
+- **drop duplicates by `EventId`**;
+- **order by `EventId`** (UUIDv7, time-ordered), not by arrival: a row that cannot be delivered is retried with backoff (and parked after 10 attempts, logged at Error) without holding back later rows, the same asset's included. Each event carries the asset's full state after its change, so applying the newest `EventId` per asset gives the current state;
+- rebuild a read model from `GetAssetsBySubstation` if they need certainty (R2).
+
+Published rows are deleted 7 days after `published_at`.
+
 **Endpoints** (under `/api/topology`, for external callers, by natural code). `asOf` is an ISO 8601 time with a UTC offset, for example `2026-11-07T08:00:00Z`; a time without one is a 400 (`GridTopology.AsOfInvalid`). A request body that cannot be read (empty, `null`, malformed JSON, a member of the wrong type, a number written as a string, NaN or Infinity) is a 400 `GridTopology.RequestBodyInvalid` on every endpoint with a body. Every write needs a reason of 1 to 255 characters (`ChangeReasonInvalid`, 400), and every 4xx is problem+json with the module's `code`.
 
 | Route | Returns |

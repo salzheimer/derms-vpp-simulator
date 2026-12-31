@@ -44,6 +44,8 @@ public static class GridTopologyModule
                 .AddInterceptors(provider.GetRequiredService<ChangeContextInterceptor>()));
         services.AddScoped<UnitOfWork>();
         services.AddScoped<IOutboxWriter, OutboxWriter>();
+        // Delivers the outbox to the host's IIntegrationEventPublisher (D13); backs off while the database is down (D16).
+        services.AddHostedService<OutboxRelay>();
         services.AddSingleton<LookupCatalog>();
 
         services.TryAddSingleton(TimeProvider.System);
