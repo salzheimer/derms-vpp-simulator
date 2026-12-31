@@ -5,8 +5,9 @@ namespace Rva.Host.IntegrationEvents;
 
 /// <summary>
 /// Queues published events on an in-memory channel; <see cref="IntegrationEventDispatcher"/> delivers them.
-/// Delivery is best-effort: events still queued when the process stops are lost. Reliable delivery comes from
-/// each module's outbox (relay added with the first publishing module, Phase 1 Step 1).
+/// Delivery is best-effort: events still queued when the process stops are lost. Each module's outbox relay
+/// (GridTopology's <c>OutboxRelay</c>) hands an event over again until this accepts it; after that it counts as
+/// delivered and is not sent again (GridTopology plan, D13 and R2).
 /// </summary>
 internal sealed class ChannelIntegrationEventPublisher(Channel<IIntegrationEvent> channel) : IIntegrationEventPublisher
 {

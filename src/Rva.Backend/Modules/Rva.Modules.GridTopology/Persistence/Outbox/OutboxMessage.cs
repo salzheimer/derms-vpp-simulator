@@ -2,7 +2,7 @@ namespace Rva.Modules.GridTopology.Persistence.Outbox;
 
 /// <summary>
 /// An integration event written in the same transaction as the change it describes (<c>topology.outbox_messages</c>).
-/// The writer and relay are added in plan p1-s01e and p1-s01f.
+/// <see cref="OutboxWriter"/> adds it; <see cref="OutboxRelay"/> delivers it and, 7 days after delivery, deletes it.
 /// </summary>
 internal sealed class OutboxMessage
 {

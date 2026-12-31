@@ -53,8 +53,28 @@ internal static class EventSerializer
     /// version knows (a row from a newer version) or the payload does not read as that type; the relay counts either as
     /// a failed attempt (F-10, F-11).
     /// </summary>
-    public static IIntegrationEvent Deserialize(string eventType, string payload) =>
-        throw new NotImplementedException();
+    public static IIntegrationEvent Deserialize(string eventType, string payload)
+    {
+        if (!Types.TryGetValue(eventType, out var type))
+            throw new NotSupportedException($"Outbox event type '{eventType}' is not one this version reads.");
+
+        return JsonSerializer.Deserialize(payload, type, ReadOptions) as IIntegrationEvent
+            ?? throw new JsonException($"The payload of a '{eventType}' outbox row is null.");
+    }
+
+    /// <summary>
+    /// <see cref="Options"/>, stricter on reading: every member of the record must be present, and a member that is not
+    /// nullable must not be null, so a row that lacks a field fails as unreadable rather than reaching a consumer.
+    /// </summary>
+    private static readonly JsonSerializerOptions ReadOptions = new(Options)
+    {
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true,
+    };
+
+    /// <summary>The record type of each versioned event type the relay reads; D19 adds a <c>v2</c> entry beside its <c>v1</c>.</summary>
+    private static readonly Dictionary<string, Type> Types = new[] { typeof(AssetRegistered), typeof(AssetUpdated), typeof(AssetDecommissioned) }
+        .ToDictionary(type => $"{type.Name}.{Version}", StringComparer.Ordinal);
 
     /// <summary>A shared-kernel id or unit written as its plain number.</summary>
     private sealed class NumberConverter<T, TNumber>(Func<T, TNumber> toNumber, Func<TNumber, T> fromNumber) : JsonConverter<T>

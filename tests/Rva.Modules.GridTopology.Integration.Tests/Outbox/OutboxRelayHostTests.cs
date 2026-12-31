@@ -35,7 +35,7 @@ public class OutboxRelayHostTests(PostgresContainerFixture postgres)
     {
         var database = await postgres.CreateDatabaseAsync(TestDatabaseTemplate.Fixtures, Token);
         var handler = new RecordingHandler();
-        await using var host = new TopologyHostFactory(database.ConnectionString, configureServices: handler.AddTo);
+        await using var host = new TopologyHostFactory(database.ConnectionString, configureServices: handler.AddTo, runOutboxRelay: true);
         using var client = host.CreateClient();
         HostedRelay(host);
 
@@ -65,7 +65,7 @@ public class OutboxRelayHostTests(PostgresContainerFixture postgres)
     {
         var database = await postgres.CreateDatabaseAsync(TestDatabaseTemplate.Fixtures, Token);
         var handler = new RecordingHandler();
-        await using var host = new TopologyHostFactory(database.ConnectionString, configureServices: handler.AddTo);
+        await using var host = new TopologyHostFactory(database.ConnectionString, configureServices: handler.AddTo, runOutboxRelay: true);
         using var client = host.CreateClient();
         HostedRelay(host);
 
@@ -108,7 +108,7 @@ public class OutboxRelayHostTests(PostgresContainerFixture postgres)
         {
             services.AddSingleton<IIntegrationEventPublisher>(publisher);
             services.Configure<HostOptions>(options => options.ShutdownTimeout = ShutdownTimeout);
-        });
+        }, runOutboxRelay: true);
         OutboxRelay? relay = null;
         Stopwatch stopping;
         try
@@ -154,7 +154,7 @@ public class OutboxRelayHostTests(PostgresContainerFixture postgres)
             throw injected;
         };
         await using var host = new TopologyHostFactory(database.ConnectionString, configureServices: services =>
-            services.AddSingleton<IIntegrationEventPublisher>(publisher));
+            services.AddSingleton<IIntegrationEventPublisher>(publisher), runOutboxRelay: true);
         using var client = host.CreateClient();
         var relay = HostedRelay(host);
 

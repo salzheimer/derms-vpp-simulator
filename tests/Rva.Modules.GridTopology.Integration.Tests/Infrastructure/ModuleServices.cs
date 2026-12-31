@@ -44,7 +44,13 @@ internal sealed class ModuleServices : IAsyncDisposable
 
     public AsyncServiceScope CreateScope() => Provider.CreateAsyncScope();
 
-    public ValueTask DisposeAsync() => Provider.DisposeAsync();
+    /// <summary>Disposes the services and closes the idle connections of the module's pool (<see cref="TestDatabase.ModulePool"/>).</summary>
+    public async ValueTask DisposeAsync()
+    {
+        var pool = TestDatabase.ModulePool(Provider);
+        await Provider.DisposeAsync();
+        pool?.Clear();
+    }
 }
 
 /// <summary>The publisher of module tests that do not run the relay: any call is a mistake in the test.</summary>
