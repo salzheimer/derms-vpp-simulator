@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal;
 using Rva.Modules.GridTopology.Persistence;
 
 namespace Rva.Modules.GridTopology.Integration.Tests.Infrastructure;
@@ -42,13 +45,31 @@ public sealed class TestDatabase(string connectionString)
         new(((DbContextOptionsBuilder<GridTopologyDbContext>)GridTopologyDbContext.Configure(new DbContextOptionsBuilder<GridTopologyDbContext>(), ConnectionString)).Options);
 
     /// <summary>
-    /// Closes the idle pooled connections to this database. Each test database has its own pool, and idle connections
-    /// would otherwise stay open after the test, adding up to the server's connection limit over a run.
+    /// Closes the idle pooled connections to this database that the test opened directly (<see cref="OpenAsync"/>).
+    /// Each test database has its own pool, and idle connections would otherwise stay open after the test, adding up to
+    /// the server's connection limit over a run. The module's context does not use this pool: see <see cref="ModulePool"/>.
     /// </summary>
     public static void ReleaseConnections(string connectionString)
     {
         using var connection = new NpgsqlConnection(connectionString);
         NpgsqlConnection.ClearPool(connection);
+    }
+
+    /// <summary>
+    /// The pool the module's context in <paramref name="services"/> takes its connections from. With a plugin
+    /// (NetTopologySuite), EF Core's provider builds an <see cref="NpgsqlDataSource"/> per connection string and keeps it
+    /// for the life of the process, shared by every host and module provider configured alike; neither disposing the
+    /// provider nor <see cref="NpgsqlConnection.ClearPool"/> closes its connections. Read it while the provider is
+    /// alive, and <see cref="NpgsqlDataSource.Clear"/> it once the provider is disposed (not Dispose: EF keeps handing
+    /// it out). Opens no connection.
+    /// </summary>
+    internal static NpgsqlDataSource? ModulePool(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<GridTopologyDbContext>();
+#pragma warning disable EF1001 // Internal EF Core API: the provider exposes the data source it built nowhere else.
+        return context.GetService<INpgsqlRelationalConnection>().DataSource as NpgsqlDataSource;
+#pragma warning restore EF1001
     }
 
     /// <summary>The database clock (<c>clock_timestamp()</c>), which stamps every version, in UTC.</summary>
