@@ -52,6 +52,12 @@ public static class GridTopologyErrors
     public const string TreeTooLarge = "GridTopology.TreeTooLarge";
 
     /// <summary>
+    /// Validation: the topology snapshot's detail level is missing or is not one of
+    /// <see cref="Snapshots.SnapshotDetail"/> (nodes, assets, components), compared ordinally (p1-s01g, D15).
+    /// </summary>
+    public const string SnapshotDetailInvalid = "GridTopology.SnapshotDetailInvalid";
+
+    /// <summary>
     /// Rule, but never the caller's fault: the stored topology has no complete path from an asset to its substation at
     /// the requested time (a parent row is missing from the main or history table). Safety-relevant reads fail with
     /// this rather than return a path missing a level (U5). It is logged at Error, and an endpoint answers 500.

@@ -12,6 +12,7 @@ using Rva.Modules.GridTopology.Features.GetAssetsBySubstation;
 using Rva.Modules.GridTopology.Features.GetConstraintPath;
 using Rva.Modules.GridTopology.Features.GetGridState;
 using Rva.Modules.GridTopology.Features.GetSubstationTree;
+using Rva.Modules.GridTopology.Features.GetTopologySnapshot;
 using Rva.Modules.GridTopology.Features.ProtocolMappings;
 using Rva.Modules.GridTopology.Features.Reads;
 using Rva.Modules.GridTopology.Features.RecordGridStateEvent;
@@ -58,6 +59,7 @@ public static class GridTopologyModule
         services.AddScoped<ResolveNodeHandler>();
         services.AddScoped<GetSubstationTreeHandler>();
         services.AddScoped<GetGridStateHandler>();
+        services.AddScoped<GetTopologySnapshotHandler>();
         services.AddScoped<RecordGridStateEventHandler>();
         services.AddScoped<RegisterAssetHandler>();
         services.AddScoped<ChangeAssetLifecycleHandler>();
@@ -76,6 +78,7 @@ public static class GridTopologyModule
         var group = endpoints.MapGroup("/api/topology");
         GetAssetEndpoint.Map(group);
         GetSubstationTreeEndpoint.Map(group);
+        GetTopologySnapshotEndpoint.Map(group);
         RecordGridStateEventEndpoint.Map(group);
         RegisterAssetEndpoint.Map(group);
         ChangeAssetLifecycleEndpoint.Map(group);
