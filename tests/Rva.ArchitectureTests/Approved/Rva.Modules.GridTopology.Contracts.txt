@@ -92,6 +92,7 @@ Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ParticipationTransitionNot
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ProtocolMappingNotFound const string = "GridTopology.ProtocolMappingNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.ProtocolMappingQueryInvalid const string = "GridTopology.ProtocolMappingQueryInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.RequestBodyInvalid const string = "GridTopology.RequestBodyInvalid"
+Rva.Modules.GridTopology.Contracts.GridTopologyErrors.SnapshotDetailInvalid const string = "GridTopology.SnapshotDetailInvalid"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.SubstationNotFound const string = "GridTopology.SubstationNotFound"
 Rva.Modules.GridTopology.Contracts.GridTopologyErrors.TreeTooLarge const string = "GridTopology.TreeTooLarge"
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries interface
@@ -100,9 +101,17 @@ Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.GetAssetsBySubstationAsy
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.GetConstraintPathAsync(Rva.SharedKernel.Identifiers.AssetId assetId, System.DateTimeOffset? asOf, System.Threading.CancellationToken cancellationToken) method System.Threading.Tasks.Task<Rva.SharedKernel.Results.Result<Rva.Modules.GridTopology.Contracts.Snapshots.ConstraintPathSnapshot>>
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.GetGridStateAsync(Rva.SharedKernel.Identifiers.AssetId assetId, System.DateTimeOffset? asOf, System.Threading.CancellationToken cancellationToken) method System.Threading.Tasks.Task<Rva.SharedKernel.Results.Result<Rva.Modules.GridTopology.Contracts.Snapshots.GridStateSnapshot>>
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.GetProtocolMappingsAsync(Rva.SharedKernel.ReferenceCodes.ProtocolStandard standard, System.DateTimeOffset? asOf, System.Threading.CancellationToken cancellationToken) method System.Threading.Tasks.Task<Rva.SharedKernel.Results.Result<System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.ProtocolMappingSnapshot>>>
+Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.GetTopologySnapshotAsync(string level, string code, string detail, System.DateTimeOffset? asOf, System.Threading.CancellationToken cancellationToken) method System.Threading.Tasks.Task<Rva.SharedKernel.Results.Result<Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot>>
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.MaxAssetPageSize const int = 1000
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.ResolveNodeAsync(string level, string code, System.DateTimeOffset? asOf, System.Threading.CancellationToken cancellationToken) method System.Threading.Tasks.Task<Rva.SharedKernel.Results.Result<Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef>>
 Rva.Modules.GridTopology.Contracts.IGridTopologyQueries.ResolveTechnologyTypeAsync(Rva.SharedKernel.ReferenceCodes.ProtocolStandard standard, string resourceCategory, string assetTypeCode, System.DateTimeOffset? asOf, System.Threading.CancellationToken cancellationToken) method System.Threading.Tasks.Task<Rva.SharedKernel.Results.Result<Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode>>
+Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot sealed record
+Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot..ctor(Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode Technology, string? HardwareProfileCode, int UnitCount, Rva.SharedKernel.Units.Kilowatts? RatedKw, Rva.SharedKernel.Units.KilowattHours? RatedKwh)
+Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot.HardwareProfileCode property string? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot.RatedKw property Rva.SharedKernel.Units.Kilowatts? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot.RatedKwh property Rva.SharedKernel.Units.KilowattHours? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot.Technology property Rva.SharedKernel.ReferenceCodes.TechnologyTypeCode { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot.UnitCount property int { get; init; }
 Rva.Modules.GridTopology.Contracts.Snapshots.AssetMakeups static class
 Rva.Modules.GridTopology.Contracts.Snapshots.AssetMakeups.Other const string = "other"
 Rva.Modules.GridTopology.Contracts.Snapshots.AssetMakeups.Pv const string = "pv"
@@ -147,6 +156,13 @@ Rva.Modules.GridTopology.Contracts.Snapshots.ConstraintPathSnapshot.EffectiveImp
 Rva.Modules.GridTopology.Contracts.Snapshots.ConstraintPathSnapshot.Microgrid property Rva.Modules.GridTopology.Contracts.Snapshots.MicrogridSnapshot? { get; init; }
 Rva.Modules.GridTopology.Contracts.Snapshots.ConstraintPathSnapshot.Nodes property System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.ConstraintNodeSnapshot> { get; init; }
 Rva.Modules.GridTopology.Contracts.Snapshots.ConstraintPathSnapshot.Site property Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.GeoLine sealed record
+Rva.Modules.GridTopology.Contracts.Snapshots.GeoLine..ctor(System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint> Points)
+Rva.Modules.GridTopology.Contracts.Snapshots.GeoLine.Points property System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint> { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint sealed record
+Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint..ctor(double Longitude, double Latitude)
+Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint.Latitude property double { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint.Longitude property double { get; init; }
 Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef sealed record
 Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef..ctor(Rva.SharedKernel.Identifiers.GridNodeId GridNodeId, string Level, string Code)
 Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef.Code property string { get; init; }
@@ -180,6 +196,36 @@ Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot.CustomerSegment proper
 Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot.ExportLimitKw property Rva.SharedKernel.Units.Kilowatts? { get; init; }
 Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot.Premise property Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef { get; init; }
 Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot.ServiceCapacityKva property Rva.SharedKernel.Units.KilovoltAmperes? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.SnapshotDetail static class
+Rva.Modules.GridTopology.Contracts.Snapshots.SnapshotDetail.All static property System.Collections.Generic.IReadOnlyList<string> { get; }
+Rva.Modules.GridTopology.Contracts.Snapshots.SnapshotDetail.Assets const string = "assets"
+Rva.Modules.GridTopology.Contracts.Snapshots.SnapshotDetail.Components const string = "components"
+Rva.Modules.GridTopology.Contracts.Snapshots.SnapshotDetail.IsKnown(string? detail) static method bool
+Rva.Modules.GridTopology.Contracts.Snapshots.SnapshotDetail.Nodes const string = "nodes"
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyAssetSnapshot sealed record
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyAssetSnapshot..ctor(Rva.Modules.GridTopology.Contracts.Snapshots.AssetSnapshot Asset, Rva.Modules.GridTopology.Contracts.Snapshots.GridStateSnapshot GridState, System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot>? Components)
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyAssetSnapshot.Asset property Rva.Modules.GridTopology.Contracts.Snapshots.AssetSnapshot { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyAssetSnapshot.Components property System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.AssetComponentSnapshot>? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyAssetSnapshot.GridState property Rva.Modules.GridTopology.Contracts.Snapshots.GridStateSnapshot { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot sealed record
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot..ctor(Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef Node, Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef? Parent, Rva.SharedKernel.Units.KilovoltAmperes? RatedCapacityKva, double? NominalVoltageKv, double? SecondaryVoltageV, Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot? Site, Rva.Modules.GridTopology.Contracts.Snapshots.MicrogridSnapshot? Microgrid, Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint? Location, Rva.Modules.GridTopology.Contracts.Snapshots.GeoLine? Line)
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.IsRated property bool { get; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.Line property Rva.Modules.GridTopology.Contracts.Snapshots.GeoLine? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.Location property Rva.Modules.GridTopology.Contracts.Snapshots.GeoPoint? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.Microgrid property Rva.Modules.GridTopology.Contracts.Snapshots.MicrogridSnapshot? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.Node property Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.NominalVoltageKv property double? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.Parent property Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.RatedCapacityKva property Rva.SharedKernel.Units.KilovoltAmperes? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.SecondaryVoltageV property double? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot.Site property Rva.Modules.GridTopology.Contracts.Snapshots.SiteSnapshot? { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot sealed record
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot..ctor(Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef Root, string Detail, System.DateTimeOffset AsOf, System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot> Nodes, System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.TopologyAssetSnapshot> Assets)
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot.AsOf property System.DateTimeOffset { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot.Assets property System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.TopologyAssetSnapshot> { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot.Detail property string { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot.Nodes property System.Collections.Generic.IReadOnlyList<Rva.Modules.GridTopology.Contracts.Snapshots.TopologyNodeSnapshot> { get; init; }
+Rva.Modules.GridTopology.Contracts.Snapshots.TopologySnapshot.Root property Rva.Modules.GridTopology.Contracts.Snapshots.GridNodeRef { get; init; }
 
 # Error codes
 GridTopology.AsOfInFuture
@@ -222,5 +268,6 @@ GridTopology.ParticipationTransitionNotAllowed
 GridTopology.ProtocolMappingNotFound
 GridTopology.ProtocolMappingQueryInvalid
 GridTopology.RequestBodyInvalid
+GridTopology.SnapshotDetailInvalid
 GridTopology.SubstationNotFound
 GridTopology.TreeTooLarge

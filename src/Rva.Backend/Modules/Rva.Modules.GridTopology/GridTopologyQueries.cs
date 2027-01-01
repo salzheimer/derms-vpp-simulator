@@ -4,6 +4,7 @@ using Rva.Modules.GridTopology.Features.GetAsset;
 using Rva.Modules.GridTopology.Features.GetAssetsBySubstation;
 using Rva.Modules.GridTopology.Features.GetConstraintPath;
 using Rva.Modules.GridTopology.Features.GetGridState;
+using Rva.Modules.GridTopology.Features.GetTopologySnapshot;
 using Rva.Modules.GridTopology.Features.ProtocolMappings;
 using Rva.Modules.GridTopology.Features.ResolveNode;
 using Rva.SharedKernel.Identifiers;
@@ -20,7 +21,8 @@ internal sealed class GridTopologyQueries(
     GetAssetsBySubstationHandler getAssetsBySubstation,
     GetConstraintPathHandler getConstraintPath,
     ResolveNodeHandler resolveNode,
-    GetGridStateHandler getGridState) : IGridTopologyQueries
+    GetGridStateHandler getGridState,
+    GetTopologySnapshotHandler getTopologySnapshot) : IGridTopologyQueries
 {
     public Task<Result<TechnologyTypeCode>> ResolveTechnologyTypeAsync(
         ProtocolStandard standard, string resourceCategory, string assetTypeCode, DateTimeOffset? asOf,
@@ -46,4 +48,8 @@ internal sealed class GridTopologyQueries(
 
     public Task<Result<GridStateSnapshot>> GetGridStateAsync(AssetId assetId, DateTimeOffset? asOf, CancellationToken cancellationToken) =>
         getGridState.HandleAsync(assetId, asOf, cancellationToken);
+
+    public Task<Result<TopologySnapshot>> GetTopologySnapshotAsync(
+        string level, string code, string detail, DateTimeOffset? asOf, CancellationToken cancellationToken) =>
+        getTopologySnapshot.HandleAsync(level, code, detail, asOf, cancellationToken);
 }

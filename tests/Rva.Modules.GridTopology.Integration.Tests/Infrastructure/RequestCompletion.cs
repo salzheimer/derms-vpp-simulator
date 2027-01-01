@@ -15,6 +15,9 @@ internal sealed class RequestCompletion(string pathPrefix) : IStartupFilter
 
     public Task WaitAsync(TimeSpan timeout) => completed.Task.WaitAsync(timeout, TestContext.Current.CancellationToken);
 
+    /// <summary>Whether that request has already left the pipeline, ex. to show a client gave up while it was running.</summary>
+    public bool HasCompleted => completed.Task.IsCompleted;
+
     public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
     {
         app.Use(async (context, inner) =>

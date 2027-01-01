@@ -83,6 +83,22 @@ public interface IGridTopologyQueries
     /// <param name="asOf">Read the state as it was known at this time; null = current.</param>
     Task<Result<GridStateSnapshot>> GetGridStateAsync(AssetId assetId, DateTimeOffset? asOf, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// The subtree under one grid node at one topology version (<see cref="TopologySnapshot"/>), at the given detail
+    /// (D15): the bulk export <c>Rva.Simulator</c> loads a run's scope from. The root is named by level and code, as in
+    /// <see cref="ResolveNodeAsync"/>. An unknown level or a blank code is a Validation error
+    /// (<see cref="GridTopologyErrors.NodeQueryInvalid"/>), and so is an unknown detail
+    /// (<see cref="GridTopologyErrors.SnapshotDetailInvalid"/>); a root that does not exist at that level, or did not
+    /// exist yet then, is NotFound (<see cref="GridTopologyErrors.NodeNotFound"/>). A database failure is an exception,
+    /// never a result.
+    /// </summary>
+    /// <param name="level">One of <see cref="GridNodeLevels"/>.</param>
+    /// <param name="detail">One of <see cref="SnapshotDetail"/>.</param>
+    /// <param name="asOf">Read the topology as it was at this time; null = current (the snapshot reports the time it
+    /// read). A future time is a Validation error (<see cref="GridTopologyErrors.AsOfInFuture"/>).</param>
+    Task<Result<TopologySnapshot>> GetTopologySnapshotAsync(
+        string level, string code, string detail, DateTimeOffset? asOf, CancellationToken cancellationToken);
+
     /// <summary>The largest page <see cref="GetAssetsBySubstationAsync"/> returns.</summary>
     const int MaxAssetPageSize = 1000;
 }
